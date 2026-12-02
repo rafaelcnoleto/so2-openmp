@@ -1,0 +1,5 @@
+primos_omp
+*.o
+__pycache__/
+.venv/
+.DS_Store

@@ -1,0 +1,128 @@
+# Programação Paralela com OpenMP — Grupo 5
+
+Projeto final da disciplina **Sistemas Operacionais II** (Prof. Roussian Gaioso), dedicado à investigação de escalabilidade, balanceamento de carga (`schedule` e `chunk`) e limites de recursos em containers Docker utilizando **OpenMP** na contagem de números primos.
+
+## Integrantes do Grupo 5
+
+- Pedro Blamires
+- Gabriel Borges
+- Gabriel Pereira
+- Daniel Carvalho Coutinho
+- Rafael de Castro Noleto
+
+---
+
+## Contrato de Uso do `primos_omp`
+
+### Compilação
+
+```bash
+gcc -O2 -Wall -Wextra -fopenmp -o primos_omp src/primos_omp.c
+```
+
+### Sintaxe e Flags Aceitas
+
+```bash
+./primos_omp <vetor.txt> --versao seq|omp [opções]
+```
+
+| Parâmetro / Flag | Obrigatório | Valores aceitos | Padrão / Comportamento |
+| :--- | :---: | :--- | :--- |
+| `<vetor.txt>` | Sim | Caminho para arquivo `.txt` (1 inteiro `>= 0` por linha) | Define o nome base registrado nos CSVs (ex.: `entradas/intercalada.txt` -> `intercalada`). |
+| `--versao` | Sim | `seq` \| `omp` | `seq` executa o laço sequencialmente (`threads=1`, `schedule=none`, `chunk=none`, ignora `--instrumentar`); `omp` executa em paralelo com OpenMP. |
+| `--threads` | Não | Inteiro `N > 0` | Em `omp`, usa `omp_get_max_threads()` quando omitido ou `<= 0`. Em `seq`, fixa `1`. |
+| `--schedule` | Não | `static` \| `dynamic` \| `guided` | Padrão: `static` em `omp` (registrado como `none` em `seq`). |
+| `--chunk` | Não | Inteiro `C >= 0` | `0` (ou omitido) aciona o chunk padrão da política no OpenMP (registrado como `padrao` em `omp` e `none` em `seq`). |
+| `--instrumentar` | Não | *(flag sem valor)* | Ativa medição individual por thread com cláusula `nowait` e grava `resultados/threads.csv`. Se `--parte` for omitido ou `B`, registra `B_instr` em `resultados/tempos.csv`. |
+| `--parte` | Não | String (ex.: `A`, `B`, `C`) | Identificador do experimento em `resultados/tempos.csv`. Padrão: `NA` (ou `B_instr` com `--instrumentar`). |
+| `--limite-cpu` | Não | String (ex.: `1`, `2`, `4`, `cpuset-0,1`) | Metadado do limite de CPU do container registrado em `resultados/tempos.csv`. Padrão: `NA`. |
+| `--repeticao` | Não | Inteiro (ex.: `1`..`5`) | Número da repetição registrado em `resultados/tempos.csv`. Padrão: `1`. |
+
+### Saída Padrão (`stdout`)
+
+Cada execução imprime o resumo no formato:
+
+```text
+Elementos analisados: 200000
+Números primos encontrados: 100000
+Threads: 4
+Schedule: dynamic
+Chunk: 1000
+Tempo de execução: 1.27 s
+```
+
+### Arquivos CSV Gerados (`resultados/`)
+
+O programa cria automaticamente o diretório `resultados/` (caso não exista) e acrescenta linhas aos arquivos abaixo (escrevendo o cabeçalho apenas na criação do arquivo):
+
+1. **`resultados/tempos.csv`** (gerado em todas as execuções):
+   ```csv
+   parte,vetor,limite_cpu,versao,threads,schedule,chunk,repeticao,tempo_s,primos
+   ```
+
+2. **`resultados/threads.csv`** (gerado apenas em execuções `--versao omp` com `--instrumentar`, uma linha por thread):
+   ```csv
+   vetor,schedule,chunk,thread,iteracoes,tempo_s
+   ```
+
+### Exemplos de Execução
+
+```bash
+# Execução sequencial
+./primos_omp entradas/intercalada.txt --versao seq --parte A --limite-cpu 1 --repeticao 1
+
+# Execução paralela com schedule static e chunk padrão
+./primos_omp entradas/intercalada.txt --versao omp --threads 4 --parte A --limite-cpu 2 --repeticao 1
+
+# Execução paralela com schedule dynamic e chunk 1000
+./primos_omp entradas/concentrada.txt --versao omp --threads 4 --schedule dynamic --chunk 1000 --parte B --limite-cpu 2 --repeticao 1
+
+# Execução instrumentada por thread (grava em tempos.csv como B_instr e em threads.csv)
+./primos_omp entradas/concentrada.txt --versao omp --threads 4 --schedule guided --chunk 1000 --parte B --limite-cpu 2 --instrumentar
+```
+
+---
+
+## Etapas de Execução do Projeto
+
+### 1. Construir ou baixar a imagem Docker
+
+[A preencher]
+
+### 2. Gerar os arquivos de entrada
+
+[A preencher]
+
+### 3. Compilar e executar cada versão do programa
+
+Compilação com GCC e OpenMP:
+
+```bash
+gcc -O2 -Wall -Wextra -fopenmp -o primos_omp src/primos_omp.c
+```
+
+Execução da versão sequencial:
+
+```bash
+./primos_omp entradas/intercalada.txt --versao seq
+```
+
+Execução da versão paralela (OpenMP):
+
+```bash
+./primos_omp entradas/intercalada.txt --versao omp --threads 4 --schedule static
+./primos_omp entradas/concentrada.txt --versao omp --threads 4 --schedule dynamic --chunk 1000
+./primos_omp entradas/concentrada.txt --versao omp --threads 4 --schedule guided --chunk 1000 --instrumentar
+```
+
+### 4. Rodar a suíte de testes de validação
+
+[A preencher]
+
+### 5. Reproduzir todos os experimentos
+
+[A preencher]
+
+### 6. Gerar os gráficos a partir da pasta `resultados/`
+
+[A preencher]
