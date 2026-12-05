@@ -35,7 +35,7 @@ gcc -O2 -Wall -Wextra -fopenmp -o primos_omp src/primos_omp.c
 | `--chunk` | Não | Inteiro `C >= 0` | `0` (ou omitido) aciona o chunk padrão da política no OpenMP (registrado como `padrao` em `omp` e `none` em `seq`). |
 | `--instrumentar` | Não | *(flag sem valor)* | Ativa medição individual por thread com cláusula `nowait` e grava `resultados/threads.csv`. Se `--parte` for omitido ou `B`, registra `B_instr` em `resultados/tempos.csv`. |
 | `--parte` | Não | String (ex.: `A`, `B`, `C`) | Identificador do experimento em `resultados/tempos.csv`. Padrão: `NA` (ou `B_instr` com `--instrumentar`). |
-| `--limite-cpu` | Não | String (ex.: `1`, `2`, `4`, `cpuset-0,1`) | Metadado do limite de CPU do container registrado em `resultados/tempos.csv`. Padrão: `NA`. |
+| `--limite-cpu` | Não | String (ex.: `1`, `2`, `4`, `cpuset-0-1`) | Metadado do limite de CPU do container registrado em `resultados/tempos.csv`. Padrão: `NA`. Evite vírgulas no valor (como `cpuset-0,1`) para não quebrar as colunas do CSV. |
 | `--repeticao` | Não | Inteiro (ex.: `1`..`5`) | Número da repetição registrado em `resultados/tempos.csv`. Padrão: `1`. |
 
 ### Saída Padrão (`stdout`)
@@ -91,7 +91,18 @@ O programa cria automaticamente o diretório `resultados/` (caso não exista) e 
 
 ### 2. Gerar os arquivos de entrada
 
-[A preencher]
+Gerar `entradas/intercalada.txt` e `entradas/concentrada.txt` com calibração automática (começa em `200000` elementos, mede `--repeticoes-calibracao` vezes com padrão `3` e dobra o tamanho até o tempo médio sequencial superar `2.0 s` dentro do container, salvando o histórico em `resultados/calibracao.csv`):
+
+```bash
+python3 geradores/gerar_entradas.py --calibrar
+python3 geradores/gerar_entradas.py --calibrar --repeticoes-calibracao 3
+```
+
+Para gerar com um tamanho fixo específico (sem calibração):
+
+```bash
+python3 geradores/gerar_entradas.py --tamanho 200000
+```
 
 ### 3. Compilar e executar cada versão do programa
 
@@ -117,7 +128,26 @@ Execução da versão paralela (OpenMP):
 
 ### 4. Rodar a suíte de testes de validação
 
-[A preencher]
+Regenerar (caso necessário) os arquivos e saídas esperadas da pasta `tests/`:
+
+```bash
+python3 geradores/gerar_testes.py
+```
+
+Executar a suíte funcional completa sobre o binário `primos_omp` (gera `resultados/validacao_testes.csv`) ou a versão rápida (`--rapido`):
+
+```bash
+python3 scripts/rodar_testes.py
+python3 scripts/rodar_testes.py --rapido
+```
+
+Validar integridade das entradas, contagem de primos por vetor, soma das iterações e completude da matriz de experimentos (5 repetições nas Partes A, B e C + 14 rodadas instrumentadas com 4 threads; gera `resultados/validacao_resultados.csv`):
+
+```bash
+python3 scripts/validar_resultados.py --apenas-entradas
+python3 scripts/validar_resultados.py --parcial
+python3 scripts/validar_resultados.py
+```
 
 ### 5. Reproduzir todos os experimentos
 

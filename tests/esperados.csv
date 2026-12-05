@@ -1,0 +1,10 @@
+arquivo,elementos,primos,descricao
+borda.txt,17,6,"0, 1, 2, primos pequenos, quadrados de primos e os valores dos experimentos"
+um_primo.txt,1,1,um unico elemento (primo caro): menos iteracoes que threads
+um_par.txt,1,0,um unico elemento (par barato)
+intercalada_1000.txt,1000,500,mesmo padrao de entradas/intercalada.txt em escala reduzida
+concentrada_1000.txt,1000,500,mesmo padrao de entradas/concentrada.txt em escala reduzida
+intercalada_1001.txt,1001,500,tamanho impar: nao divide igualmente entre threads nem chunks
+so_baratos_1000.txt,1000,0,nenhum primo
+so_caros_100.txt,100,100,todos primos
+sequencia_2_100000.txt,99999,9592,inteiros de 2 a 100000: pi(100000) = 9592
