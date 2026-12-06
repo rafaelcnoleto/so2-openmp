@@ -1,0 +1,7 @@
+.git
+entradas/*.txt
+resultados/
+primos_omp
+__pycache__/
+.venv/
+*.tar
