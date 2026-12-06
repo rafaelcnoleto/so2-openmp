@@ -1,0 +1,13 @@
+verificacao,esperado,obtido,status
+entradas_intercalada,"valores alternados (100000000 e 99999989), quantidade par",800000 elementos validos,OK
+entradas_concentrada,primeira metade 100000000 e segunda metade 99999989,800000 elementos validos,OK
+entradas_consistencia,intercalada.txt e concentrada.txt com o mesmo tamanho par,ambos com 800000 elementos,OK
+tempos_estrutura,cabecalho exato e 10 colunas validas em todas as linhas,179 linhas validas,OK
+tempos_primos,todas as execucoes omp com o mesmo total de primos que a referencia do respectivo vetor,15 seq e 164 omp conferem por vetor,OK
+experimentos_parte_a,15 configuracoes da Parte A x 5 repeticoes (75 execucoes),"15 configuracoes, 75 execucoes",OK
+experimentos_parte_b,14 configuracoes da Parte B x 5 repeticoes (70 execucoes),"14 configuracoes, 70 execucoes",OK
+experimentos_parte_b_instr,14 configuracoes da Parte B instrumentada x 1 execucao (14 execucoes),"14 configuracoes, 14 execucoes",OK
+experimentos_parte_c,4 configuracoes da Parte C x 5 repeticoes (20 execucoes),"4 configuracoes, 20 execucoes",OK
+threads_estrutura,cabecalho exato e 6 colunas validas em todas as linhas,56 linhas validas,OK
+threads_iteracoes,IDs completos 0..N-1 e soma das iteracoes igual ao tamanho do respectivo vetor,14 rodadas instrumentadas conferem,OK
+threads_completude,14 rodadas instrumentadas (2 vetores x 7 configuracoes) com 4 threads cada,14 rodadas com 4 threads cada,OK
