@@ -4,7 +4,7 @@ Projeto final da disciplina **Sistemas Operacionais II** (Prof. Roussian Gaioso)
 
 ## Integrantes do Grupo 5
 
-- Pedro Blamires
+- Pedro Blamires Cordeiro
 - Gabriel Borges
 - Gabriel Pereira
 - Daniel Carvalho Coutinho
@@ -87,10 +87,25 @@ O programa cria automaticamente o diretório `resultados/` (caso não exista) e 
 
 ### 1. Construir ou baixar a imagem Docker
 
-Na raiz do repositório, com o Docker ativo, construa a imagem Debian com GCC e OpenMP.
+Há três formas de obter a mesma imagem usada na coleta. Todas resultam na tag `so2-openmp`, que é a usada pelos scripts.
+
+Construir a partir do `Dockerfile`, na raiz do repositório:
 
 ```bash
 docker build -t so2-openmp .
+```
+
+Baixar do Docker Hub:
+
+```bash
+docker pull USUARIO/so2-openmp:latest
+docker tag USUARIO/so2-openmp:latest so2-openmp
+```
+
+Carregar o arquivo exportado com `docker save` que acompanha a entrega:
+
+```bash
+docker load -i so2-openmp.tar
 ```
 
 ### 2. Gerar os arquivos de entrada
@@ -174,4 +189,4 @@ python3 scripts/analisar_openmp.py --resultados resultados --saida analise
 
 O script grava os PNGs em [analise/graficos](analise/graficos/) e os resumos em [analise/tabelas](analise/tabelas/). Os tempos oficiais e o speedup usam cinco repetições. As linhas `B_instr` fornecem a identificação das rodadas da figura por thread.
 
-[Relatório em PDF](relatorio_completo_openmp.pdf) · [Saída da suíte funcional completa](resultados/validacao_testes.csv). A suíte anexada foi executada com o código desta revisão em Ubuntu no WSL, usando GCC 15.2.0 e OpenMP.
+[Relatório em PDF](relatorio.pdf) · [Saída da suíte funcional completa](resultados/validacao_testes.csv). A suíte anexada foi executada com o código desta revisão em Ubuntu no WSL, usando GCC 15.2.0 e OpenMP.
