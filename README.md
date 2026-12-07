@@ -189,4 +189,4 @@ python3 scripts/analisar_openmp.py --resultados resultados --saida analise
 
 O script grava os PNGs em [analise/graficos](analise/graficos/) e os resumos em [analise/tabelas](analise/tabelas/). Os tempos oficiais e o speedup usam cinco repetições. As linhas `B_instr` fornecem a identificação das rodadas da figura por thread.
 
-[Relatório em PDF](relatorio.pdf) · [Saída da suíte funcional completa](resultados/validacao_testes.csv). A suíte anexada foi executada com o código desta revisão em Ubuntu no WSL, usando GCC 15.2.0 e OpenMP.
+[Relatório em PDF](relatorio_completo_openmp.pdf) · [Saída da suíte funcional completa](resultados/validacao_testes.csv). A suíte anexada foi executada com o código desta revisão em Ubuntu no WSL, usando GCC 15.2.0 e OpenMP.
