@@ -255,29 +255,30 @@ def pt(x, d):
 
 
 def figura_a(tempos, speedups, pasta):
-    fig = plt.figure(figsize=(9, 5.2), layout="constrained")
-    grid = fig.add_gridspec(2, 3, height_ratios=[1.2,1])
-    ax = fig.add_subplot(grid[0,:])
+    # Curva de speedup em função do número de threads, uma série por limite de CPU
+    # no mesmo eixo (tracejado = speedup ideal min(threads, cpus)).
+    fig, (sp, ax) = plt.subplots(1, 2, figsize=(10.5, 4.2), layout="constrained",
+                                 gridspec_kw={"width_ratios": [1, 1.3]})
     cores = ("#225b85", "#008071", "#ac5829")
+    ts = [1, 2, 4, 8]
     for i, lim in enumerate(LIMITES_A):
-        valores = [tempos[chave_a(lim,t)] for t in ("seq",1,2,4,8)]
+        media, dp = zip(*(speedups[chave_a(lim, t)] for t in ts))
+        sp.plot(range(4), [min(t, int(lim)) for t in ts], "--", color=cores[i], alpha=.5, lw=1.2)
+        sp.errorbar(range(4), media, yerr=dp, fmt="o-", color=cores[i], capsize=3,
+                    label=f"--cpus={lim}")
+        valores = [tempos[chave_a(lim, t)] for t in ("seq", 1, 2, 4, 8)]
         medias, dps = zip(*valores)
-        ax.bar([j+(i-1)*.25 for j in range(5)], medias, width=.23, yerr=dps,
-               capsize=2, color=cores[i], label=f"Quota {lim}")
-        sp = fig.add_subplot(grid[1,i])
-        ts = [1,2,4,8]
-        media, dp = zip(*(speedups[chave_a(lim,t)] for t in ts))
-        sp.plot(range(4), [min(t,int(lim)) for t in ts], "--", color="#666666", label="Ideal")
-        sp.errorbar(range(4), media, yerr=dp, fmt="o-", color=cores[i], capsize=3, label="Medido")
-        sp.set(xticks=range(4),xticklabels=ts,xlabel="Threads",ylim=(0,4.4),title=f"Quota {lim}")
-        sp.grid(axis="y")
-        if i==0:
-            sp.set_ylabel("Speedup (×)")
-            sp.legend(fontsize=8,loc="upper left")
-    ax.set(xticks=range(5),xticklabels=["Sequencial","1 thread","2 threads","4 threads","8 threads"],ylabel="Tempo (s)")
-    ax.legend(ncol=3,loc="upper left")
+        ax.bar([j + (i - 1) * .25 for j in range(5)], medias, width=.23, yerr=dps,
+               capsize=2, color=cores[i], label=f"--cpus={lim}")
+    sp.set(xticks=range(4), xticklabels=ts, xlabel="Threads", ylabel="Speedup (×)",
+           ylim=(0, 4.4), title="Speedup (tracejado: ideal)")
+    sp.legend(loc="upper left", fontsize=8)
+    sp.grid(axis="y")
+    ax.set(xticks=range(5), xticklabels=["Seq.", "1", "2", "4", "8"], xlabel="Threads",
+           ylabel="Tempo médio do laço (s)", title="Tempo")
+    ax.legend(ncol=3, loc="upper left", fontsize=8)
     ax.grid(axis="y")
-    salvar(fig,pasta,"01_parte_a_tempo_speedup")
+    salvar(fig, pasta, "01_parte_a_tempo_speedup")
 
 
 def figura_b(tempos, pasta):

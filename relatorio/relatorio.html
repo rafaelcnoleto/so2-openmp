@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório — Grupo 5 — Programação Paralela com OpenMP</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 17mm 18mm 17mm;
+    @bottom-right { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #555; }
+    @bottom-left { content: "SO II · Grupo 5 · OpenMP"; font: 9pt "Segoe UI", Arial, sans-serif; color: #555; }
+  }
+  @page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+  body { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #1b2430; }
+  h1 { font-size: 22pt; margin: 0 0 6pt; color: #12324f; }
+  h2 { font-size: 15pt; color: #12324f; border-bottom: 1.5pt solid #12324f; padding-bottom: 2pt; margin: 0 0 8pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #1d4c74; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: justify; }
+  .secao { break-before: page; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 9pt; break-inside: avoid; }
+  th, td { border: .6pt solid #b9c3cf; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #e8eef5; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f1f4f7; padding: 0 2pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; background: #f1f4f7; padding: 5pt 7pt; border-left: 2pt solid #9fb3c8; white-space: pre-wrap; break-inside: avoid; margin: 4pt 0 8pt; }
+  figure { margin: 6pt 0 10pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 9pt; color: #3d4b5c; text-align: left; margin-top: 3pt; }
+  .capa { height: 245mm; display: flex; flex-direction: column; justify-content: center; }
+  .capa .sub { font-size: 13pt; color: #3d4b5c; margin-bottom: 26pt; }
+  .capa table { width: auto; font-size: 11pt; }
+  .capa td { border: none; padding: 2pt 12pt 2pt 0; }
+  .q { break-inside: avoid; margin-bottom: 8pt; }
+  .q h3 { margin-top: 10pt; }
+  .ref { font-size: 9pt; color: #3d4b5c; }
+  .ok { color: #106b3a; font-weight: 600; }
+  ul { margin: 0 0 6pt 16pt; padding: 0; }
+  li { margin-bottom: 2pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== CAPA ============================== -->
+<div class="capa">
+  <h1>Programação Paralela com OpenMP</h1>
+  <div class="sub">Atividade Final de Sistemas Operacionais II · Grupo 5<br>
+  Contagem de números primos, políticas de <code>schedule</code> e limites de CPU em contêineres Docker</div>
+  <table>
+    <tr><td><b>Professor</b></td><td>Roussian Gaioso</td></tr>
+    <tr><td><b>Integrantes</b></td><td>Pedro Blamires Cordeiro<br>Gabriel Borges<br>Gabriel Pereira<br>Daniel Carvalho Coutinho<br>Rafael de Castro Noleto</td></tr>
+    <tr><td><b>Entrega</b></td><td>07/12/2026</td></tr>
+    <tr><td><b>Repositório</b></td><td>github.com/rafaelcnoleto/so2-openmp</td></tr>
+  </table>
+  <p style="margin-top:26pt">Estrutura do relatório, na ordem pedida no enunciado: 1. Arquitetura · 2. Ambiente · 3. Validação · 4. Resultados · 5. Respostas · 6. Conclusão.</p>
+</div>
+
+<!-- ============================== 1. ARQUITETURA ============================== -->
+<div class="secao">
+<h2>1. Arquitetura</h2>
+<p>O projeto tem um único programa em C, <code>src/primos_omp.c</code>. Ele lê um vetor de inteiros e conta quantos são primos aplicando <code>eh_primo()</code> (cópia exata da função do enunciado) a cada elemento. Na versão <code>seq</code> o laço roda na thread principal. Na versão <code>omp</code> o mesmo laço é dividido entre uma equipe de threads OpenMP. Cada execução roda num contêiner Docker novo, criado pelo script <code>scripts/rodar_experimentos.py</code> com o limite de CPU da configuração. As entradas e os resultados ficam no host e entram no contêiner por <i>bind mount</i>.</p>
+
+<figure>
+<svg viewBox="0 0 760 400" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#34465a"/></marker></defs>
+  <!-- host -->
+  <rect x="5" y="5" width="750" height="390" rx="8" fill="#f6f8fa" stroke="#7d8b99"/>
+  <text x="15" y="23" font-weight="bold">Host: Windows + Docker Desktop (VM WSL2, kernel Linux 6.18 compartilhado)</text>
+  <!-- script -->
+  <rect x="20" y="40" width="200" height="120" rx="6" fill="#fff" stroke="#34465a"/>
+  <text x="30" y="58" font-weight="bold">scripts/rodar_experimentos.py</text>
+  <text x="30" y="76">docker run --rm --name so2-exec-N</text>
+  <text x="30" y="91">  --cpus=1|2|4  ou</text>
+  <text x="30" y="106">  --cpuset-cpus=0,1</text>
+  <text x="30" y="124">thread monitor:</text>
+  <text x="30" y="139">docker inspect (NanoCpus)</text>
+  <text x="30" y="154">docker stats a cada 1 s</text>
+  <!-- volumes -->
+  <rect x="20" y="190" width="200" height="60" rx="6" fill="#fff" stroke="#34465a"/>
+  <text x="30" y="208" font-weight="bold">entradas/ (host)</text>
+  <text x="30" y="224">intercalada.txt, concentrada.txt</text>
+  <text x="30" y="240">800.000 valores cada</text>
+  <rect x="20" y="270" width="200" height="75" rx="6" fill="#fff" stroke="#34465a"/>
+  <text x="30" y="288" font-weight="bold">resultados/ (host)</text>
+  <text x="30" y="304">tempos.csv, threads.csv</text>
+  <text x="30" y="320">docker_stats.csv, docker_inspect.csv</text>
+  <text x="30" y="336">falhas_execucao.csv, ambiente.txt</text>
+  <!-- container -->
+  <rect x="260" y="40" width="485" height="345" rx="8" fill="#eaf2f9" stroke="#225b85" stroke-width="1.5"/>
+  <text x="272" y="58" font-weight="bold">Contêiner so2-exec-N · imagem so2-openmp (Debian 12, GCC 12.2, libgomp)</text>
+  <text x="272" y="74">cgroup v2: cpu.max = quota/período (--cpus) · cpuset.cpus (--cpuset-cpus)</text>
+  <text x="272" y="89">namespaces próprios: PID, mount, rede, UTS, IPC</text>
+  <!-- process -->
+  <rect x="275" y="100" width="455" height="275" rx="6" fill="#fff" stroke="#225b85"/>
+  <text x="287" y="118" font-weight="bold">Processo ./primos_omp (PID 1 no namespace do contêiner)</text>
+  <text x="287" y="134">memória do processo, compartilhada pelas threads:</text>
+  <rect x="290" y="142" width="200" height="58" fill="#fdf6e9" stroke="#ac5829"/>
+  <text x="298" y="160">vetor[n] (heap, só leitura)</text>
+  <text x="298" y="177">iters_t[], tempo_t[] (1 posição</text>
+  <text x="298" y="193">por thread, só com --instrumentar)</text>
+  <rect x="505" y="142" width="210" height="58" fill="#fdf6e9" stroke="#ac5829"/>
+  <text x="513" y="160">total (shared)</text>
+  <text x="513" y="177">reduction(+:total): cópia privada</text>
+  <text x="513" y="193">por thread, somada na barreira</text>
+  <!-- threads -->
+  <rect x="290" y="210" width="95" height="60" rx="4" fill="#e7f4f1" stroke="#008071"/>
+  <text x="300" y="228" font-weight="bold">T0 (mestre)</text><text x="300" y="244">pilha própria</text><text x="300" y="260">total privado</text>
+  <rect x="397" y="210" width="95" height="60" rx="4" fill="#e7f4f1" stroke="#008071"/>
+  <text x="407" y="228" font-weight="bold">T1</text><text x="407" y="244">pilha própria</text><text x="407" y="260">total privado</text>
+  <rect x="504" y="210" width="95" height="60" rx="4" fill="#e7f4f1" stroke="#008071"/>
+  <text x="514" y="228" font-weight="bold">T2</text><text x="514" y="244">pilha própria</text><text x="514" y="260">total privado</text>
+  <rect x="611" y="210" width="95" height="60" rx="4" fill="#e7f4f1" stroke="#008071"/>
+  <text x="621" y="228" font-weight="bold">T(N-1)</text><text x="621" y="244">pilha própria</text><text x="621" y="260">total privado</text>
+  <text x="287" y="292">libgomp distribui as iterações: schedule(runtime) = static | dynamic | guided, chunk</text>
+  <text x="287" y="308">kernel (CFS) escalona as threads nas CPUs permitidas pelo cgroup</text>
+  <text x="287" y="330">medição: omp_get_wtime() só em volta do laço · stdout: resumo da execução</text>
+  <text x="287" y="346">ao final: append em resultados/tempos.csv (e threads.csv)</text>
+  <!-- arrows -->
+  <line x1="220" y1="100" x2="272" y2="100" stroke="#34465a" marker-end="url(#s)"/>
+  <line x1="220" y1="220" x2="287" y2="166" stroke="#34465a" marker-end="url(#s)"/>
+  <line x1="287" y1="346" x2="222" y2="310" stroke="#34465a" marker-end="url(#s)"/>
+</svg>
+<figcaption>Figura 1. Processos, threads, estruturas compartilhadas e contêineres. Não há IPC entre processos: toda a comunicação entre as threads é feita pela memória do próprio processo. Os únicos canais entre host e contêiner são os dois <i>bind mounts</i> e a API do Docker usada pelo script.</figcaption>
+</figure>
+
+<h3>Onde cada mecanismo foi implementado</h3>
+<table>
+<tr><th>Mecanismo</th><th>Arquivo e linhas</th></tr>
+<tr><td>Teste de primalidade (cópia exata do enunciado)</td><td><code>src/primos_omp.c</code> L8–14</td></tr>
+<tr><td>Leitura do vetor, fora da medição de tempo</td><td><code>src/primos_omp.c</code> L16–57 (chamada em L192)</td></tr>
+<tr><td>Parâmetros de linha de comando (<code>--versao</code>, <code>--threads</code>, <code>--schedule</code>, <code>--chunk</code>, <code>--instrumentar</code>)</td><td><code>src/primos_omp.c</code> L138–169</td></tr>
+<tr><td>Versão sequencial e cronômetro <code>omp_get_wtime()</code></td><td><code>src/primos_omp.c</code> L199–205</td></tr>
+<tr><td>Configuração da equipe e do <code>schedule</code> em tempo de execução: <code>omp_set_dynamic(0)</code>, <code>omp_set_num_threads</code>, <code>omp_set_schedule</code> (chunk 0 = padrão da política)</td><td><code>src/primos_omp.c</code> L207–209</td></tr>
+<tr><td>Laço paralelo oficial: <code>parallel for schedule(runtime) reduction(+:total)</code></td><td><code>src/primos_omp.c</code> L211–218 (pragma em L213)</td></tr>
+<tr><td>Laço instrumentado com <code>nowait</code>: iterações e tempo por thread</td><td><code>src/primos_omp.c</code> L230–248 (pragma em L237)</td></tr>
+<tr><td>Saída padrão e gravação de <code>tempos.csv</code> / <code>threads.csv</code></td><td><code>src/primos_omp.c</code> L261–276, L69–118</td></tr>
+<tr><td>Valor caro (maior primo &lt; 10<sup>8</sup>, achado com <code>eh_primo</code>) e geração dos vetores</td><td><code>geradores/gerar_entradas.py</code> L38–68</td></tr>
+<tr><td>Calibração (dobra o tamanho até o sequencial passar de 2 s)</td><td><code>geradores/gerar_entradas.py</code> L107–175</td></tr>
+<tr><td>Limites de CPU de cada parte</td><td><code>scripts/rodar_experimentos.py</code> L35–37</td></tr>
+<tr><td><code>docker run --rm --name so2-exec-N &lt;limite&gt;</code> com <i>bind mounts</i></td><td><code>scripts/rodar_experimentos.py</code> L67–75, L158</td></tr>
+<tr><td><code>docker inspect</code> (NanoCpus/CpusetCpus) e <code>docker stats --no-stream</code> a cada 1 s</td><td><code>scripts/rodar_experimentos.py</code> L98–124</td></tr>
+<tr><td>Registro de falhas e repetição da rodada</td><td><code>scripts/rodar_experimentos.py</code> L126–131, L155–184</td></tr>
+<tr><td>Imagem: compilação com <code>gcc -O2 -Wall -Wextra -fopenmp</code></td><td><code>Dockerfile</code> L14</td></tr>
+<tr><td>Experimento complementar da Questão 2 (laço sem <code>reduction</code>)</td><td><code>src/demo_sem_reduction.c</code> L79–83 (sem) e L90–93 (com)</td></tr>
+</table>
+</div>
+
+<!-- ============================== 2. AMBIENTE ============================== -->
+<div class="secao">
+<h2>2. Ambiente</h2>
+<p>Todos os dados oficiais foram coletados numa única máquina, em 06/12/2026, com o executor gravando a configuração em <code>resultados/ambiente.txt</code> antes da primeira rodada.</p>
+<table>
+<tr><th>Item</th><th>Valor</th></tr>
+<tr><td>Processador</td><td>AMD Ryzen 5 5600 · 6 núcleos físicos · 12 processadores lógicos (2 threads por núcleo)</td></tr>
+<tr><td>Memória RAM</td><td>31,9 GiB no host · 15,58 GiB visíveis à VM do Docker</td></tr>
+<tr><td>Sistema operacional</td><td>Windows 10 (build 19045) com Docker Desktop 29.10.1 sobre WSL2</td></tr>
+<tr><td>Kernel</td><td>Linux 6.18.40.1-microsoft-standard-WSL2 (o mesmo para a VM e para todos os contêineres)</td></tr>
+<tr><td>Imagem</td><td><code>so2-openmp</code>, base <code>debian:bookworm-slim</code> (Debian 12)</td></tr>
+<tr><td>Compilador e flags</td><td>GCC 12.2.0 (Debian 12.2.0-14+deb12u1), <code>gcc -O2 -Wall -Wextra -fopenmp</code></td></tr>
+<tr><td>cgroup</td><td>cgroup v2, driver <code>cgroupfs</code></td></tr>
+<tr><td>Medição de tempo</td><td><code>omp_get_wtime()</code>, apenas em volta do laço de contagem</td></tr>
+</table>
+
+<h3>Limites aplicados a cada contêiner</h3>
+<table>
+<tr><th>Flag</th><th>Uso</th><th>cpu.max lido no contêiner</th><th>CPUs permitidas / nproc</th><th>HostConfig (docker inspect)</th><th>Memória</th></tr>
+<tr><td><code>--cpus=1</code></td><td>Parte A</td><td>100000 100000</td><td>0–11 / 12</td><td>NanoCpus = 1.000.000.000</td><td rowspan="5">sem limite (a atividade não pede limite de memória para o Grupo 5)</td></tr>
+<tr><td><code>--cpus=2</code></td><td>Partes A, B e C</td><td>200000 100000</td><td>0–11 / 12</td><td>NanoCpus = 2.000.000.000</td></tr>
+<tr><td><code>--cpus=4</code></td><td>Parte A</td><td>400000 100000</td><td>0–11 / 12</td><td>NanoCpus = 4.000.000.000</td></tr>
+<tr><td><code>--cpuset-cpus=0,1</code></td><td>Parte C</td><td>max 100000</td><td>0–1 / 2</td><td>NanoCpus = 0, CpusetCpus = 0,1</td></tr>
+<tr><td>(nenhum)</td><td>calibração</td><td>max 100000</td><td>0–11 / 12</td><td>—</td></tr>
+</table>
+
+<h3>Calibração das cargas</h3>
+<p>O valor barato é 100.000.000 (par: <code>eh_primo</code> retorna na primeira divisão). O valor caro é 99.999.989, o maior primo menor que 100.000.000, encontrado pelo gerador com a mesma <code>eh_primo</code> (cerca de 5.000 divisões cada). Os dois arquivos têm exatamente os mesmos valores, metade de cada tipo. O <code>intercalada.txt</code> alterna barato/caro começando pelo barato. O <code>concentrada.txt</code> põe todos os baratos na primeira metade. A calibração começou em 200.000 elementos e dobrou o tamanho até o tempo médio sequencial (3 medições, contêiner sem limite) passar de 2 s:</p>
+<table>
+<tr><th class="n">Elementos</th><th class="n">Mínimo (s)</th><th class="n">Média (s)</th><th class="n">Máximo (s)</th><th class="n">Primos</th><th>Escolhido</th></tr>
+<tr><td class="n">200.000</td><td class="n">0,818</td><td class="n">0,833</td><td class="n">0,845</td><td class="n">100.000</td><td>não</td></tr>
+<tr><td class="n">400.000</td><td class="n">1,626</td><td class="n">1,630</td><td class="n">1,632</td><td class="n">200.000</td><td>não</td></tr>
+<tr><td class="n">800.000</td><td class="n">3,268</td><td class="n">3,284</td><td class="n">3,296</td><td class="n">400.000</td><td><b>sim</b></td></tr>
+</table>
+<p class="ref">Fonte: <code>resultados/calibracao.csv</code>. O tamanho de 800.000 elementos foi usado em todas as partes. As entradas foram geradas uma única vez e todas as 179 execuções leram os mesmos arquivos.</p>
+
+<h3>Repetições</h3>
+<table>
+<tr><th>Parte</th><th>O que varia</th><th class="n">Configurações</th><th class="n">Repetições</th><th class="n">Execuções</th></tr>
+<tr><td>A</td><td>threads (seq, 1, 2, 4, 8) × <code>--cpus</code> (1, 2, 4) · intercalada, static padrão</td><td class="n">15</td><td class="n">5</td><td class="n">75</td></tr>
+<tr><td>B</td><td>schedule/chunk (7) × vetor (2) · 4 threads, <code>--cpus=2</code></td><td class="n">14</td><td class="n">5</td><td class="n">70</td></tr>
+<tr><td>B instrumentada</td><td>as mesmas 14, com <code>--instrumentar</code></td><td class="n">14</td><td class="n">1</td><td class="n">14</td></tr>
+<tr><td>C</td><td>threads (2, 4) × limite (<code>--cpus=2</code>, <code>--cpuset-cpus=0,1</code>)</td><td class="n">4</td><td class="n">5</td><td class="n">20</td></tr>
+</table>
+<p>O script percorre a matriz inteira em cada repetição, intercalando as configurações para que uma variação momentânea do host não afete só uma delas. Média e desvio padrão amostral (n − 1) são calculados por <code>scripts/analisar_openmp.py</code>. Nenhuma execução falhou: <code>resultados/falhas_execucao.csv</code> contém só o cabeçalho.</p>
+</div>
+
+<!-- ============================== 3. VALIDAÇÃO ============================== -->
+<div class="secao">
+<h2>3. Validação</h2>
+<p>A validação tem três partes. A suíte funcional (<code>scripts/rodar_testes.py</code>) roda o binário sobre as entradas de <code>tests/</code> em 121 combinações de versão, threads, schedule, chunk e instrumentação. O validador dos dados (<code>scripts/validar_resultados.py</code>) confere as entradas e todos os CSVs da coleta oficial. Por fim, conferimos a compilação sem avisos.</p>
+
+<h3>3.1 Testes funcionais (<code>resultados/validacao_testes.csv</code>)</h3>
+<table>
+<tr><th>Teste</th><th>Configurações</th><th>Comportamento esperado</th><th>Resultado obtido</th></tr>
+<tr><td><code>borda.txt</code> (0, 1, 2, 3, 4, 9, 25, …)</td><td class="n">121</td><td>6 primos em 17 elementos; soma das iterações = 17</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>um_primo.txt</code></td><td class="n">121</td><td>1 primo em 1 elemento</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>um_par.txt</code></td><td class="n">121</td><td>0 primos em 1 elemento</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>intercalada_1000.txt</code></td><td class="n">121</td><td>500 primos em 1.000 elementos</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>concentrada_1000.txt</code></td><td class="n">121</td><td>500 primos em 1.000 elementos</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>intercalada_1001.txt</code> (tamanho ímpar)</td><td class="n">121</td><td>500 primos em 1.001 elementos</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>so_baratos_1000.txt</code></td><td class="n">121</td><td>0 primos em 1.000 elementos</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>so_caros_100.txt</code></td><td class="n">121</td><td>100 primos em 100 elementos</td><td class="ok">OK em todas</td></tr>
+<tr><td><code>sequencia_2_100000.txt</code></td><td class="n">121</td><td>9.592 primos em 99.999 elementos (π(100.000))</td><td class="ok">OK em todas</td></tr>
+<tr><td>Sem <code>--versao</code></td><td>negativo</td><td>código de saída ≠ 0 e nenhum CSV</td><td class="ok">saída 1, OK</td></tr>
+<tr><td><code>--versao</code> inválida</td><td>negativo</td><td>código de saída ≠ 0 e nenhum CSV</td><td class="ok">saída 1, OK</td></tr>
+<tr><td><code>--schedule</code> inválido</td><td>negativo</td><td>código de saída ≠ 0 e nenhum CSV</td><td class="ok">saída 1, OK</td></tr>
+<tr><td>Arquivo inexistente</td><td>negativo</td><td>código de saída ≠ 0 e nenhum CSV</td><td class="ok">saída 1, OK</td></tr>
+<tr><td>Arquivo vazio</td><td>negativo</td><td>código de saída ≠ 0 e nenhum CSV</td><td class="ok">saída 1, OK</td></tr>
+</table>
+
+<h3>3.2 Validação da coleta oficial (<code>resultados/validacao_resultados.csv</code>)</h3>
+<table>
+<tr><th>Verificação</th><th>Comportamento esperado</th><th>Resultado obtido</th></tr>
+<tr><td>Entrada intercalada</td><td>valores alternados 100000000 / 99999989, quantidade par</td><td class="ok">800.000 elementos válidos</td></tr>
+<tr><td>Entrada concentrada</td><td>1ª metade 100000000, 2ª metade 99999989</td><td class="ok">800.000 elementos válidos</td></tr>
+<tr><td>Consistência das entradas</td><td>os dois arquivos com o mesmo tamanho par</td><td class="ok">ambos com 800.000</td></tr>
+<tr><td>Estrutura de <code>tempos.csv</code></td><td>cabeçalho exato e 10 colunas</td><td class="ok">179 linhas válidas</td></tr>
+<tr><td><b>Mesmo total de primos que o sequencial</b></td><td>toda execução paralela = referência sequencial do vetor</td><td class="ok">15 seq e 164 omp com 400.000</td></tr>
+<tr><td>Completude da Parte A</td><td>15 configurações × 5</td><td class="ok">75 execuções</td></tr>
+<tr><td>Completude da Parte B</td><td>14 configurações × 5</td><td class="ok">70 execuções</td></tr>
+<tr><td>Parte B instrumentada</td><td>14 configurações × 1</td><td class="ok">14 execuções</td></tr>
+<tr><td>Completude da Parte C</td><td>4 configurações × 5</td><td class="ok">20 execuções</td></tr>
+<tr><td>Estrutura de <code>threads.csv</code></td><td>cabeçalho exato e 6 colunas</td><td class="ok">56 linhas válidas</td></tr>
+<tr><td><b>Soma das iterações = tamanho do vetor</b></td><td>em toda rodada instrumentada, IDs 0..N−1 e soma = 800.000</td><td class="ok">14 rodadas conferem</td></tr>
+<tr><td>Completude da instrumentação</td><td>2 vetores × 7 configurações, 4 threads cada</td><td class="ok">14 rodadas × 4 threads</td></tr>
+</table>
+
+<h3>3.3 Outras verificações</h3>
+<table>
+<tr><th>Verificação</th><th>Comportamento esperado</th><th>Resultado obtido</th></tr>
+<tr><td>Compilação com <code>-O2 -Wall -Wextra -fopenmp</code></td><td>nenhum aviso</td><td class="ok">0 avisos com GCC 12.2 (imagem) e GCC 13.3 (Ubuntu 24.04)</td></tr>
+<tr><td>Nova execução de toda a suíte e do validador (revisão final)</td><td>14/14 testes e 12/12 verificações</td><td class="ok">14/14 e 12/12</td></tr>
+<tr><td>Limite efetivo de cada contêiner</td><td>NanoCpus igual à flag usada</td><td class="ok">179 inspeções conferem (seção 2)</td></tr>
+<tr><td>Laço sem <code>reduction</code> (Questão 2)</td><td>contagem errada; com <code>reduction</code>, 400.000</td><td class="ok">sem: 200.000 nas 5 repetições · com: 400.000</td></tr>
+</table>
+</div>
+
+<!-- ============================== 4. RESULTADOS ============================== -->
+<div class="secao">
+<h2>4. Resultados</h2>
+<p>Todos os valores são média ± desvio padrão amostral de 5 repetições. O tempo é o do laço de contagem. Speedup = tempo sequencial ÷ tempo paralelo, calculado por repetição e sob o mesmo limite de CPU. Eficiência = speedup ÷ threads × 100%. Para comparar médias, tratamos uma diferença como relevante só quando ela passa de 2·√(DP₁² + DP₂²). É um critério prático, não um teste formal.</p>
+
+<h3>4.1 Parte A — quantidade de threads e limite de CPU (intercalada, static, chunk padrão)</h3>
+<table>
+<tr><th>Threads</th><th class="n">--cpus=1: tempo (s)</th><th class="n">speedup</th><th class="n">efic.</th><th class="n">--cpus=2: tempo (s)</th><th class="n">speedup</th><th class="n">efic.</th><th class="n">--cpus=4: tempo (s)</th><th class="n">speedup</th><th class="n">efic.</th></tr>
+<tr><td>Seq.</td><td class="n">3,304 ± 0,026</td><td class="n">—</td><td class="n">—</td><td class="n">3,296 ± 0,017</td><td class="n">—</td><td class="n">—</td><td class="n">3,303 ± 0,014</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>1</td><td class="n">3,290 ± 0,023</td><td class="n">1,004 ± 0,010</td><td class="n">100%</td><td class="n">3,290 ± 0,015</td><td class="n">1,002 ± 0,009</td><td class="n">100%</td><td class="n">3,296 ± 0,020</td><td class="n">1,002 ± 0,004</td><td class="n">100%</td></tr>
+<tr><td>2</td><td class="n">3,460 ± 0,094</td><td class="n">0,955 ± 0,022</td><td class="n">48%</td><td class="n">1,787 ± 0,020</td><td class="n">1,844 ± 0,027</td><td class="n">92%</td><td class="n">1,781 ± 0,044</td><td class="n">1,856 ± 0,051</td><td class="n">93%</td></tr>
+<tr><td>4</td><td class="n">3,941 ± 0,048</td><td class="n">0,838 ± 0,012</td><td class="n">21%</td><td class="n">1,958 ± 0,036</td><td class="n">1,684 ± 0,032</td><td class="n">42%</td><td class="n"><b>1,015 ± 0,018</b></td><td class="n"><b>3,254 ± 0,062</b></td><td class="n">81%</td></tr>
+<tr><td>8</td><td class="n">4,842 ± 0,078</td><td class="n">0,682 ± 0,015</td><td class="n">9%</td><td class="n">2,400 ± 0,029</td><td class="n">1,373 ± 0,020</td><td class="n">17%</td><td class="n">1,215 ± 0,027</td><td class="n">2,720 ± 0,063</td><td class="n">34%</td></tr>
+</table>
+<figure><img src="../analise/graficos/01_parte_a_tempo_speedup.png">
+<figcaption>Figura 2. Parte A. À esquerda, curva de speedup em função do número de threads, uma série por limite de CPU. O tracejado na cor da série é o ideal min(threads, CPUs). À direita, tempo médio; as hastes indicam ±1 DP.</figcaption></figure>
+<p>O speedup acompanha o limite até threads = CPUs e cai depois dele. Com 1 thread, a versão OpenMP custa o mesmo que a sequencial (speedup ≈ 1,00), então o <i>overhead</i> fixo do runtime é desprezível. Com mais threads que CPUs o tempo piora nos três limites; o pior caso é 8 threads em <code>--cpus=1</code>, 47% mais lento que o sequencial.</p>
+
+<h3>4.2 Parte B — política de distribuição (4 threads, <code>--cpus=2</code>)</h3>
+<table>
+<tr><th>Schedule / chunk</th><th class="n">Intercalada (s)</th><th class="n">Concentrada (s)</th></tr>
+<tr><td>static / padrão</td><td class="n">1,936 ± 0,054</td><td class="n"><b>1,757 ± 0,028</b></td></tr>
+<tr><td>static / 1</td><td class="n"><b>1,781 ± 0,022</b></td><td class="n">1,961 ± 0,020</td></tr>
+<tr><td>static / 1000</td><td class="n">1,957 ± 0,040</td><td class="n">1,951 ± 0,033</td></tr>
+<tr><td>dynamic / 1</td><td class="n">1,940 ± 0,031</td><td class="n">1,933 ± 0,041</td></tr>
+<tr><td>dynamic / 1000</td><td class="n">1,932 ± 0,022</td><td class="n">1,972 ± 0,030</td></tr>
+<tr><td>guided / 1</td><td class="n">1,934 ± 0,053</td><td class="n">1,930 ± 0,049</td></tr>
+<tr><td>guided / 1000</td><td class="n">1,941 ± 0,044</td><td class="n">1,935 ± 0,018</td></tr>
+</table>
+<figure><img src="../analise/graficos/02_parte_b_tempo.png" style="max-width:92%">
+<figcaption>Figura 3. Parte B. Tempo médio ± DP de cada configuração, agrupado por vetor. A barra escura marca a menor média de cada vetor.</figcaption></figure>
+
+<h3>4.3 Parte B instrumentada — iterações e tempo de cada thread (1 rodada por configuração)</h3>
+<table>
+<tr><th rowspan="2">Schedule / chunk</th><th colspan="4">Intercalada: tempo (s) / iterações</th><th colspan="4">Concentrada: tempo (s) / iterações</th></tr>
+<tr><th>T0</th><th>T1</th><th>T2</th><th>T3</th><th>T0</th><th>T1</th><th>T2</th><th>T3</th></tr>
+<tr><td>static / padrão</td><td>1,951 / 200.000</td><td>1,836 / 200.000</td><td>1,940 / 200.000</td><td>1,934 / 200.000</td><td>0,0002 / 200.000</td><td>0,0003 / 200.000</td><td>1,759 / 200.000</td><td>1,767 / 200.000</td></tr>
+<tr><td>static / 1</td><td>0,0012 / 200.000</td><td>1,757 / 200.000</td><td>0,0011 / 200.000</td><td>1,755 / 200.000</td><td>1,923 / 200.000</td><td>1,926 / 200.000</td><td>1,931 / 200.000</td><td>1,853 / 200.000</td></tr>
+<tr><td>static / 1000</td><td>1,914 / 200.000</td><td>1,926 / 200.000</td><td>1,918 / 200.000</td><td>1,944 / 200.000</td><td>1,884 / 200.000</td><td>1,878 / 200.000</td><td>1,877 / 200.000</td><td>1,890 / 200.000</td></tr>
+<tr><td>dynamic / 1</td><td>1,926 / 210.368</td><td>1,926 / 203.483</td><td>1,926 / 188.319</td><td>1,926 / 197.830</td><td>1,938 / 188.115</td><td>1,938 / 202.106</td><td>1,938 / 193.320</td><td>1,938 / 216.459</td></tr>
+<tr><td>dynamic / 1000</td><td>1,940 / 198.000</td><td>1,941 / 205.000</td><td>1,940 / 204.000</td><td>1,937 / 193.000</td><td>1,904 / 126.000</td><td>1,895 / 231.000</td><td>1,901 / 224.000</td><td>1,899 / 219.000</td></tr>
+<tr><td>guided / 1</td><td>1,904 / 200.834</td><td>1,904 / 199.929</td><td>1,923 / 200.000</td><td>1,904 / 199.237</td><td>1,883 / 300.089</td><td>1,883 / 100.719</td><td>1,883 / 150.206</td><td>1,883 / 248.986</td></tr>
+<tr><td>guided / 1000</td><td>1,998 / 199.035</td><td>1,995 / 198.162</td><td>1,995 / 202.673</td><td>1,998 / 200.130</td><td>1,886 / 301.206</td><td>1,888 / 248.622</td><td>1,889 / 150.096</td><td>1,885 / 100.076</td></tr>
+</table>
+<p class="ref">Fonte: <code>resultados/threads.csv</code>. Em todas as 14 rodadas a soma das iterações é 800.000. O tempo de cada thread vai da entrada na região paralela até a saída do laço (graças ao <code>nowait</code>).</p>
+<figure><img src="../analise/graficos/03_parte_b_instrumentada.png" style="max-width:92%">
+<figcaption>Figura 4. Parte B instrumentada. Distribuição do tempo (esquerda) e das iterações (direita) por thread, para os dois vetores.</figcaption></figure>
+
+<h3>4.4 Parte C — cota de CPU versus núcleos dedicados (intercalada, static, chunk padrão)</h3>
+<table>
+<tr><th>Threads</th><th class="n">--cpus=2 (s)</th><th class="n">--cpuset-cpus=0,1 (s)</th><th class="n">Diferença (s)</th><th class="n">Limiar 2·DP (s)</th><th>Conclusão</th></tr>
+<tr><td>2</td><td class="n">1,794 ± 0,022</td><td class="n">1,804 ± 0,021</td><td class="n">+0,010</td><td class="n">0,060</td><td>empate</td></tr>
+<tr><td>4</td><td class="n">1,956 ± 0,044</td><td class="n">1,772 ± 0,028</td><td class="n">−0,185 (−9,4%)</td><td class="n">0,103</td><td>cpuset mais rápido</td></tr>
+</table>
+<figure><img src="../analise/graficos/04_parte_c_tempo.png" style="max-width:80%">
+<figcaption>Figura 5. Parte C. Comparativo de tempo entre <code>--cpus=2</code> e <code>--cpuset-cpus=0,1</code> para 2 e 4 threads.</figcaption></figure>
+
+<h3>4.5 Consumo observado no <code>docker stats</code> (Parte A, média por execução)</h3>
+<table>
+<tr><th>Threads</th><th class="n">--cpus=1: CPU (%)</th><th class="n">--cpus=2: CPU (%)</th><th class="n">--cpus=4: CPU (%)</th><th class="n">Memória (MiB)</th></tr>
+<tr><td>Seq.</td><td class="n">89,8 ± 0,2</td><td class="n">89,7 ± 0,4</td><td class="n">89,9 ± 0,1</td><td class="n">7,7 – 7,8</td></tr>
+<tr><td>1</td><td class="n">89,5 ± 0,8</td><td class="n">89,7 ± 0,2</td><td class="n">89,8 ± 0,3</td><td class="n">7,9 – 8,0</td></tr>
+<tr><td>2</td><td class="n">91,9 ± 1,3</td><td class="n">147,9 ± 1,0</td><td class="n">148,5 ± 1,5</td><td class="n">7,7 – 7,9</td></tr>
+<tr><td>4</td><td class="n">92,7 ± 1,7</td><td class="n">163,2 ± 3,5</td><td class="n">285,0 ± 4,4</td><td class="n">7,8 – 8,0</td></tr>
+<tr><td>8</td><td class="n">95,2 ± 0,8</td><td class="n">163,2 ± 6,3</td><td class="n">306,2 ± 7,2</td><td class="n">8,0 – 8,2</td></tr>
+</table>
+<p class="ref">Fonte: <code>analise/tabelas/docker_resumo.csv</code> (229 amostras de <code>docker stats --no-stream</code>, 1 a 3 por execução). A primeira amostra de cada contêiner é colhida logo após a partida e puxa a média para baixo: nas execuções sequenciais, a amostra de t = 0 deu 79,6% e a de t ≈ 1 s deu 100,1%.</p>
+<figure><img src="../analise/graficos/05_docker_cpu_por_limite.png" style="max-width:88%">
+<figcaption>Figura 6. Maior leitura de CPU por execução, média das 5 repetições, para as Partes A, B e C. O tracejado marca 100% por CPU de cota (ou por CPU do cpuset).</figcaption></figure>
+</div>
+
+<!-- ============================== 5. RESPOSTAS ============================== -->
+<div class="secao">
+<h2>5. Respostas</h2>
+<h3 style="margin-top:0">5.1 Questões do Grupo 5</h3>
+
+<div class="q"><h3>Questão 1. Qual a diferença conceitual entre o OpenMP distribuir iterações de um laço e o sistema operacional escalonar threads?</h3>
+<p>São dois níveis de decisão. O OpenMP (o runtime <code>libgomp</code>, em espaço de usuário) decide <b>o que</b> cada thread faz: quais índices do laço vão para cada uma, segundo a cláusula <code>schedule</code>. Isso é divisão de trabalho e acontece dentro do processo, sem passar pelo kernel. O escalonador do Linux decide <b>quando e onde</b> cada thread roda: em qual CPU, por quanto tempo e quem espera. Ele também aplica a cota do cgroup. Para o kernel, as threads do OpenMP são tarefas comuns e ele não sabe nada sobre iterações.</p>
+<p><b>Evidência.</b> Na Parte B instrumentada (intercalada, static/1), o OpenMP deu exatamente 200.000 iterações a cada uma das 4 threads (<code>threads.csv</code>), mas só havia cota de 2 CPUs. Quem decidiu como as 4 threads dividiriam essas 2 CPUs foi o kernel. Na Parte A com <code>--cpus=1</code> e 8 threads, o OpenMP dividiu o vetor em 8 blocos iguais, mas o kernel só podia dar 1 CPU de tempo ao contêiner: o resultado foi 4,842 s contra 3,304 s do sequencial. No código, a divisão do OpenMP é configurada em <code>src/primos_omp.c</code> L209 (<code>omp_set_schedule</code>) e aplicada na L213 (<code>schedule(runtime)</code>). Já a cota é aplicada fora do programa, por <code>docker run --cpus</code> (<code>scripts/rodar_experimentos.py</code> L158).</p></div>
+
+<div class="q"><h3>Questão 2. Por que a soma total exige a cláusula <code>reduction</code>? O que aconteceria se usássemos apenas <code>total++</code> sem sincronização?</h3>
+<p><code>total</code> é declarado antes da região paralela, então é compartilhado por todas as threads. <code>total++</code> não é atômico: são três passos (ler, somar, gravar). Com várias threads, duas podem ler o mesmo valor e gravar o mesmo resultado, e um incremento se perde. É uma condição de corrida, e o resultado fica menor que o correto. Com <code>-O2</code> é ainda pior: o compilador pode manter <code>total</code> num registrador durante o laço e gravar só no fim, e aí cada thread sobrescreve a contagem das outras. Com <code>reduction(+:total)</code> (<code>src/primos_omp.c</code> L213 e L237), cada thread recebe uma cópia privada iniciada em 0, e o OpenMP soma as cópias de forma segura no fim do laço. Fica correto sem lock dentro do laço. Um <code>#pragma omp atomic</code> também daria o valor certo, mas serializaria 400.000 incrementos.</p>
+<p><b>Evidência.</b> Nas 164 execuções paralelas oficiais, com <code>reduction</code>, todas contaram 400.000 primos (seção 3.2). No experimento complementar <code>src/demo_sem_reduction.c</code> (intercalada, 4 threads, static/1, 5 repetições, saída em <code>resultados/demo_sem_reduction.csv</code>), o laço com <code>if (eh_primo(v[i])) total++;</code> sem sincronização contou <b>200.000</b> nas 5 repetições, metade do correto. Com <code>reduction</code>, contou 400.000. Os primos ficam só com T1 e T3 (Questão 4). Cada uma contou seus 200.000 num registrador e gravou no <code>total</code> compartilhado, e a última gravação apagou a da outra. Esse experimento rodou fora da matriz oficial, num notebook com Ubuntu 24.04/WSL2 e GCC 13.3, por isso o tempo dele não é comparável aos demais. O que importa ali é a contagem.</p></div>
+
+<div class="q"><h3>Questão 3. Duas threads que executaram exatamente o mesmo número de iterações realizaram a mesma quantidade de trabalho?</h3>
+<p>Não. Iterações iguais só significam trabalho igual se cada iteração custar o mesmo, e aqui o custo depende do número testado. Um par sai na primeira comparação, enquanto o primo 99.999.989 exige cerca de 5.000 divisões.</p>
+<p><b>Evidência (Parte B instrumentada, seção 4.3).</b> Na intercalada com static/1, as quatro threads executaram 200.000 iterações cada, mas T0 e T2 terminaram em 0,0012 s e 0,0011 s, enquanto T1 e T3 levaram 1,757 s e 1,755 s: cerca de 1.500 vezes mais. Na concentrada com static padrão acontece o mesmo: T0 e T1 levaram 0,0002–0,0003 s e T2 e T3 cerca de 1,76 s, com as mesmas 200.000 iterações. O inverso também aparece: na concentrada com guided/1000, T0 fez 301.206 iterações e T3 só 100.076, e as duas terminaram em ≈ 1,885 s. A contagem de iterações vem da variável <code>cont</code>, incrementada a cada iteração do laço instrumentado (<code>src/primos_omp.c</code> L234–245).</p></div>
+
+<div class="q"><h3>Questão 4. No vetor intercalado com static e chunk 1, compare as iterações e os tempos individuais de cada thread. O que explica esse resultado?</h3>
+<p>Com <code>schedule(static,1)</code>, o índice i vai para a thread i mod 4, como cartas distribuídas uma a uma. No vetor intercalado, os índices pares são baratos (o vetor começa pelo barato) e os ímpares são caros. Como 4 é par, T0 e T2 recebem <b>só</b> índices pares (só valores baratos) e T1 e T3 recebem <b>só</b> ímpares (só primos). As iterações ficam iguais (200.000 cada) e o trabalho fica totalmente desequilibrado: T0 e T2 terminam em ≈ 0,001 s e T1 e T3 em ≈ 1,76 s.</p>
+<p>Mesmo assim, foi a configuração mais rápida da intercalada (1,781 ± 0,022 s). Na prática ela vira um programa com 2 threads ocupadas, e a cota é de 2 CPUs: o tempo é igual ao de 2 threads com <code>--cpus=2</code> na Parte A (1,787 ± 0,020 s). Nas configurações equilibradas, as 4 threads ficam ocupadas ao mesmo tempo, disputam 2 CPUs de cota e pagam por isso (≈ 1,93–1,96 s, igual às 4 threads da Parte A, 1,958 s). O desequilíbrio só "ajudou" porque o número de threads com trabalho coincidiu com o número de CPUs. Com <code>--cpus=4</code> ele custaria caro.</p></div>
+
+<div class="q"><h3>Questão 5. Como a organização dos dados no vetor impactou o static com chunk padrão?</h3>
+<p>Com chunk padrão, o static divide o vetor em 4 blocos contíguos de 200.000 posições. Na intercalada, todo bloco tem metade barata e metade cara, então as 4 threads recebem o mesmo trabalho (todas terminaram entre 1,84 e 1,95 s) e o tempo foi 1,936 ± 0,054 s. Na concentrada, os dois primeiros blocos são só de pares e os dois últimos só de primos: T0 e T1 terminaram em 0,0002–0,0003 s e T2 e T3 em ≈ 1,76 s. O tempo total foi 1,757 ± 0,028 s, 0,18 s <b>menor</b>, uma diferença acima do limiar (0,122 s).</p>
+<p>A ordem dos dados mudou totalmente o equilíbrio da divisão estática, mesmo com o trabalho total idêntico. Como na Questão 4, a divisão desequilibrada ganhou porque deixou exatamente 2 threads ocupadas para 2 CPUs de cota. Fora dessa coincidência, a concentrada seria o pior caso do static: com mais CPUs, as duas threads com blocos baratos ficariam ociosas e o laço levaria o tempo das duas sobrecarregadas.</p></div>
+
+<div class="q"><h3>Questão 6. Qual foi o efeito prático de alterar o tamanho do chunk em cada uma das três políticas?</h3>
+<ul>
+<li><b>static:</b> foi a única política em que o chunk mudou o resultado, porque no static o chunk define qual thread recebe qual valor. Na intercalada: padrão 1,936 s, chunk 1 <b>1,781 s</b>, chunk 1000 1,957 s. Na concentrada: padrão <b>1,757 s</b>, chunk 1 1,961 s, chunk 1000 1,951 s. O chunk 1000 mistura baratos e caros em todas as threads nos dois vetores (200.000 iterações e 1,88–1,94 s para cada thread) e se comporta como as configurações equilibradas.</li>
+<li><b>dynamic:</b> chunk 1 e chunk 1000 empataram (1,940 × 1,932 s na intercalada; 1,933 × 1,972 s na concentrada, diferenças abaixo do limiar). O chunk 1 tem o melhor equilíbrio possível: as 4 threads terminaram exatamente juntas (1,926 s na intercalada, 1,938 s na concentrada). Seu custo extra, um pedido à fila por iteração, foi pequeno perto de ≈ 8 µs por primo testado. O chunk 1000 deixou mais irregular a quantidade de iterações (na concentrada, T0 fez 126.000 e T1 231.000), mas as threads ainda terminaram com 0,01 s de diferença.</li>
+<li><b>guided:</b> também empatou (1,934 × 1,941 s; 1,930 × 1,935 s). O guided começa com blocos grandes e o chunk só define o tamanho mínimo do fim. Na concentrada, T0 pegou o primeiro bloco grande, quase todo barato, e fez cerca de 300.000 iterações, enquanto outras fizeram 100.000, com tempos iguais.</li>
+</ul>
+<p>Com 4 threads e 2 CPUs, toda configuração equilibrada converge para ≈ 1,93–1,97 s, porque o limite está na cota de CPU e não na divisão do trabalho.</p></div>
+
+<div class="q"><h3>Questão 7. Por que rodar 8 threads com <code>--cpus=1</code> pode ser mais lento do que rodar com apenas 1 thread?</h3>
+<p>Porque o trabalho continua o mesmo e a capacidade continua sendo 1 CPU, e paralelizar acrescenta custos. Os dados (Parte A) mostram a piora crescendo com o número de threads: 3,290 s (1 thread), 3,460 s (2), 3,941 s (4) e 4,842 s (8), com speedup 0,682 e eficiência de 9%. As causas são:</p>
+<ul>
+<li><b>Cota CFS com 12 CPUs visíveis.</b> <code>--cpus=1</code> não restringe as CPUs: dentro do contêiner, <code>nproc</code> = 12 e cpus permitidas = 0–11 (<code>ambiente.txt</code>). As 8 threads rodam ao mesmo tempo em CPUs diferentes e gastam a cota de 100 ms do período em ≈ 12,5 ms. Depois o cgroup inteiro é estrangulado (<i>throttled</i>) até o período seguinte. O trabalho acontece em rajadas, com pausas forçadas.</li>
+<li><b>Trocas de contexto e cache.</b> As threads são preemptadas e migram entre CPUs, perdendo o conteúdo de cache e TLB.</li>
+<li><b>Espera ativa na barreira.</b> Ao terminar sua parte, uma thread do <code>libgomp</code> fica um tempo em espera ativa (<i>spin</i>) na barreira implícita antes de dormir, gastando cota que faria falta às threads atrasadas.</li>
+<li><b>Static com blocos iguais.</b> O laço só termina quando a última thread termina. Se uma thread é estrangulada no fim do período, todo o laço espera por ela.</li>
+</ul>
+<p>O <code>docker stats</code> confirma que o contêiner ficou no teto o tempo todo (95,2 ± 0,8% para 8 threads, seção 4.5): não faltou demanda, faltou CPU.</p></div>
+
+<div class="q"><h3>Questão 8. Limitar um contêiner a <code>--cpus=2</code> equivale a reservar dois núcleos exclusivos?</h3>
+<p>Não. <code>--cpus=2</code> é uma <b>cota de tempo</b>: o cgroup grava <code>cpu.max = 200000 100000</code>, ou seja, 200 ms de CPU a cada 100 ms, somando todas as CPUs, e as 12 CPUs continuam permitidas. <code>--cpuset-cpus=0,1</code> é uma <b>restrição de lugar</b>: as threads só podem rodar nas CPUs lógicas 0 e 1 (<code>nproc</code> = 2), sem cota de tempo (<code>cpu.max = max</code>). Nenhum dos dois é reserva exclusiva: o cpuset limita onde o contêiner roda, mas não impede que outros processos do host usem as CPUs 0 e 1. Além disso, na topologia da VM, as CPUs lógicas 0 e 1 são as duas threads SMT do mesmo núcleo físico (<code>lscpu</code>: CORE 0), então nem são dois núcleos físicos.</p>
+<p><b>Evidência (Parte C).</b> Com 2 threads houve empate: 1,794 ± 0,022 s (cota) e 1,804 ± 0,021 s (cpuset). Com 4 threads, o cpuset foi 9,4% mais rápido: 1,772 ± 0,028 s contra 1,956 ± 0,044 s, acima do limiar de 0,103 s. Com a cota, as 4 threads rodam ao mesmo tempo em 4 CPUs, consomem os 200 ms do período em ≈ 50 ms e ficam paradas até o próximo período. Com o cpuset, elas revezam 2 CPUs sem pausas forçadas. Os limites efetivos estão em <code>resultados/docker_inspect.csv</code> (NanoCpus = 2.000.000.000 × NanoCpus = 0 com CpusetCpus = 0,1) e em <code>resultados/ambiente.txt</code>. Não medimos <code>nr_throttled</code> em <code>cpu.stat</code>, então o estrangulamento é a explicação mais provável, não uma medida direta.</p></div>
+
+<div class="q"><h3>Questão 9. Qual combinação de parâmetros foi a mais rápida para cada tipo de vetor? Explique o motivo.</h3>
+<p>Na Parte B (4 threads, <code>--cpus=2</code>): para a <b>intercalada</b>, <b>static com chunk 1</b> (1,781 ± 0,022 s); para a <b>concentrada</b>, <b>static com chunk padrão</b> (1,757 ± 0,028 s). Nos dois casos a vantagem passa do limiar em relação à segunda colocada. O motivo é o mesmo nos dois vetores e não é bom balanceamento: essas duas divisões colocam todos os primos em exatamente 2 das 4 threads (Questões 4 e 5). Com 2 CPUs de cota, isso equivale a rodar 2 threads em 2 CPUs, sem disputa (1,787 s na Parte A). As outras configurações mantêm 4 threads ocupadas em 2 CPUs e ficam em 1,93–1,97 s.</p>
+<p>Essas combinações são frágeis: dependem de conhecer a ordem dos dados e de o número de threads ocupadas casar com a cota. Trocando os vetores, cada uma vira uma das piores (static/1 na concentrada: 1,961 s; static padrão na intercalada: 1,936 s). Quando a ordem dos dados é desconhecida, dynamic e guided dão o mesmo tempo nos dois vetores. Considerando todos os experimentos, o mais rápido foi 4 threads com <code>--cpus=4</code> (1,015 s, Parte A), ou seja, número de threads igual ao número de CPUs.</p></div>
+
+<h3>5.2 Questões comuns (containerização)</h3>
+
+<div class="q"><h3>Questão comum 1. Qual subsistema do kernel Linux é responsável por limitar o uso de CPU dos contêineres?</h3>
+<p>Os <b>cgroups</b> (<i>control groups</i>), aqui na versão 2. O Docker cria um cgroup para cada contêiner. O controlador <code>cpu</code> aplica a cota de <code>--cpus</code> com o mecanismo de <i>bandwidth</i> do escalonador CFS (arquivo <code>cpu.max</code> = quota e período em µs), e o controlador <code>cpuset</code> aplica <code>--cpuset-cpus</code> (arquivo <code>cpuset.cpus</code>).</p>
+<p><b>Evidência.</b> <code>resultados/ambiente.txt</code> mostra <code>cpu.max</code> = 100000/200000/400000 sobre 100000 para <code>--cpus</code> = 1/2/4, e <code>max 100000</code> com CPUs 0–1 para o cpuset. <code>resultados/docker_inspect.csv</code> confirma <code>HostConfig.NanoCpus</code> = 10<sup>9</sup> × CPUs nas 179 execuções. O efeito aparece no <code>docker stats</code>: o consumo nunca passou de 101,5% do limite configurado (seção 4.5).</p></div>
+
+<div class="q"><h3>Questão comum 2. Qual mecanismo do Linux garante que cada contêiner enxergue uma árvore isolada de processos?</h3>
+<p>Os <b>namespaces</b>, especificamente o <b>namespace de PID</b>. Cada contêiner é criado num namespace de PID novo: o primeiro processo dele recebe o PID 1 e só enxerga os seus descendentes, não os processos do host nem os de outros contêineres. No host, o mesmo processo tem outro PID. Os outros namespaces (mount, rede, UTS, IPC) isolam sistema de arquivos, rede, hostname e IPC.</p>
+<p><b>Evidência.</b> No nosso projeto, <code>docker run … so2-openmp ./primos_omp …</code> (<code>scripts/rodar_experimentos.py</code> L158) executa o binário diretamente como processo inicial do contêiner, ou seja, <code>primos_omp</code> é o PID 1 do seu namespace. Cada uma das 179 execuções rodou em seu próprio contêiner (<code>so2-exec-1</code> a <code>so2-exec-179</code>, <code>docker_inspect.csv</code>), cada um com sua árvore de processos.</p></div>
+
+<div class="q"><h3>Questão comum 3. Contêineres executam kernels próprios e independentes, assim como ocorre nas máquinas virtuais tradicionais?</h3>
+<p>Não. Um contêiner é um grupo de processos comuns isolados por namespaces e limitados por cgroups, rodando sobre o <b>mesmo kernel</b> do sistema hospedeiro. A imagem traz apenas o espaço de usuário (bibliotecas, GCC, Python do Debian 12). Uma VM, por outro lado, emula hardware e roda seu próprio kernel.</p>
+<p><b>Evidência.</b> Em <code>resultados/ambiente.txt</code>, o kernel informado pelo daemon do Docker e o kernel visto dentro do contêiner são o mesmo: <code>6.18.40.1-microsoft-standard-WSL2</code>, enquanto o sistema da imagem é Debian 12. No nosso ambiente existe uma VM, mas é a do Docker Desktop/WSL2 no Windows: há um único kernel Linux nessa VM e todos os 179 contêineres o compartilharam. Por isso a topologia de CPUs vista no contêiner (<code>lscpu</code>) é a da VM.</p></div>
+
+<div class="q"><h3>Questão comum 4. De que maneira a alteração no limite de CPU afetou o tempo de execução e o consumo observado no <code>docker stats</code>?</h3>
+<p>O tempo caiu e o consumo subiu na mesma proporção do limite, até o número de threads alcançar o número de CPUs da cota. Com 4 threads (Parte A): <code>--cpus=1</code> → 3,941 s e 92,7% de CPU; <code>--cpus=2</code> → 1,958 s e 163,2%; <code>--cpus=4</code> → 1,015 s e 285,0%. Com 1 thread ou na versão sequencial, aumentar o limite não mudou nada (≈ 3,29–3,30 s e ≈ 90% nos três limites), porque um único fluxo de execução nunca usa mais de 1 CPU. Com 8 threads e <code>--cpus=4</code>, o consumo chegou a 306,2%, mas o tempo piorou (1,215 s): mais CPU consumida não significou mais trabalho útil, por causa do estrangulamento da cota e da espera nas barreiras. A memória ficou em ≈ 7,6–8,2 MiB em todos os casos (o vetor ocupa 800.000 × 8 B = 6,1 MiB), porque limitar CPU não altera a memória do processo.</p>
+<p>Na Parte C, com o mesmo "tamanho" de 2 CPUs, o consumo foi parecido (cota: 146,8% e 160,3%; cpuset: 148,8% e 149,9%), mas com 4 threads o tempo foi 9,4% menor no cpuset (Questão 8). Isso mostra que limites diferentes podem gerar o mesmo consumo médio e tempos diferentes. Fontes: <code>resultados/docker_stats.csv</code>, <code>analise/tabelas/docker_resumo.csv</code>, Figura 6.</p></div>
+</div>
+
+<!-- ============================== 6. CONCLUSÃO ============================== -->
+<div class="secao">
+<h2>6. Conclusão</h2>
+<table>
+<tr><th>Situação</th><th>Estratégia que mostrou vantagem</th><th>Evidência</th></tr>
+<tr><td>CPU disponível para todas as threads</td><td>threads = CPUs da cota, static</td><td>4 threads, <code>--cpus=4</code>: 1,015 s, speedup 3,254, eficiência 81%</td></tr>
+<tr><td>Mais threads do que CPUs</td><td>reduzir as threads para o limite</td><td>8 threads, <code>--cpus=1</code>: 4,842 s (0,682×); <code>--cpus=4</code>: 1,215 s contra 1,015 s com 4</td></tr>
+<tr><td>Ordem dos dados conhecida</td><td>static com o chunk certo para aquela ordem</td><td>1,781 s (intercalada, chunk 1) · 1,757 s (concentrada, padrão)</td></tr>
+<tr><td>Ordem dos dados desconhecida</td><td>dynamic ou guided</td><td>1,930–1,972 s nos dois vetores, com threads terminando juntas</td></tr>
+<tr><td>Mais threads que CPUs num limite de 2</td><td>cpuset em vez de cota</td><td>4 threads: 1,772 s (cpuset) contra 1,956 s (cota)</td></tr>
+</table>
+<p>O paralelismo só compensou quando havia CPU real para as threads: o speedup acompanhou o limite do contêiner e caiu assim que as threads passaram desse limite. A política de <code>schedule</code> importou menos do que esperávamos. Com 4 threads disputando 2 CPUs, o gargalo foi a cota e não o balanceamento: as duas configurações "mais rápidas" ganharam justamente porque deixaram 2 threads ociosas. O static é o mais barato quando a ordem dos dados é favorável, mas é o mais frágil; dynamic e guided custaram um pouco mais e foram estáveis nos dois vetores. Também mostramos que <code>--cpus=2</code> e <code>--cpuset-cpus=0,1</code> não são equivalentes: um limita tempo e o outro limita lugar, e nenhum dos dois reserva núcleos exclusivos.</p>
+<h3>Limitações observadas</h3>
+<ul>
+<li>Tudo rodou numa só máquina, dentro da VM do WSL2. A topologia vista pelo contêiner é a da VM, e o host Windows continuou rodando outros processos.</li>
+<li>O <code>docker stats</code> deu de 1 a 3 leituras por execução: pouco para medir picos, suficiente para médias.</li>
+<li>A Parte B instrumentada teve uma rodada por configuração. As tabelas por thread mostram um caso, não uma média.</li>
+<li>Não coletamos <code>nr_throttled</code> de <code>cpu.stat</code>. O estrangulamento pela cota (Questões 7 e 8) é a explicação mais provável, não uma medida direta.</li>
+<li>Só a Parte A tem execuções sequenciais de referência; por isso as Partes B e C são comparadas por tempo absoluto.</li>
+<li>O experimento complementar da Questão 2 rodou fora do Docker, em outra máquina. Usamos dele só a contagem, não o tempo.</li>
+</ul>
+<h3>Reprodução</h3>
+<p>O <code>README.md</code> traz os comandos de cada etapa: construir ou carregar a imagem, gerar as entradas, compilar e executar, rodar os testes, reproduzir os experimentos e gerar os gráficos (<code>python scripts/analisar_openmp.py --resultados resultados --saida analise</code>). Este relatório é gerado de <code>relatorio/relatorio.html</code>.</p>
+</div>
+
+</body>
+</html>

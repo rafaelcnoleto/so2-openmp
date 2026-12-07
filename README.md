@@ -87,25 +87,24 @@ O programa cria automaticamente o diretório `resultados/` (caso não exista) e 
 
 ### 1. Construir ou baixar a imagem Docker
 
-Há três formas de obter a mesma imagem usada na coleta. Todas resultam na tag `so2-openmp`, que é a usada pelos scripts.
+A imagem usada nos testes tem a tag `so2-openmp`, que é a que os scripts usam. Há duas formas de obtê-la.
 
-Construir a partir do `Dockerfile`, na raiz do repositório:
+Carregar o arquivo `so2-openmp.tar`, exportado com `docker save` e entregue junto com o projeto (ele não fica no Git, por causa do tamanho):
+
+```bash
+docker load -i so2-openmp.tar
+```
+
+Ou construir a partir do `Dockerfile`, na raiz do repositório:
 
 ```bash
 docker build -t so2-openmp .
 ```
 
-Baixar do Docker Hub:
+O arquivo da entrega foi gerado a partir da imagem da coleta com:
 
 ```bash
-docker pull USUARIO/so2-openmp:latest
-docker tag USUARIO/so2-openmp:latest so2-openmp
-```
-
-Carregar o arquivo exportado com `docker save` que acompanha a entrega:
-
-```bash
-docker load -i so2-openmp.tar
+docker save -o so2-openmp.tar so2-openmp
 ```
 
 ### 2. Gerar os arquivos de entrada
@@ -189,4 +188,21 @@ python3 scripts/analisar_openmp.py --resultados resultados --saida analise
 
 O script grava os PNGs em [analise/graficos](analise/graficos/) e os resumos em [analise/tabelas](analise/tabelas/). Os tempos oficiais e o speedup usam cinco repetições. As linhas `B_instr` fornecem a identificação das rodadas da figura por thread.
 
-[Relatório em PDF](relatorio_completo_openmp.pdf) · [Saída da suíte funcional completa](resultados/validacao_testes.csv). A suíte anexada foi executada com o código desta revisão em Ubuntu no WSL, usando GCC 15.2.0 e OpenMP.
+### Experimento complementar da Questão 2 (laço sem `reduction`)
+
+`src/demo_sem_reduction.c` conta os primos do vetor duas vezes por repetição: uma com `total++` compartilhado e sem sincronização, outra com `reduction(+:total)`. A saída usada no relatório está em `resultados/demo_sem_reduction.csv`. Dentro do container:
+
+```bash
+docker run --rm -v "$(pwd)/entradas:/app/entradas" -v "$(pwd)/src:/app/src" so2-openmp sh -c \
+  "gcc -O2 -Wall -Wextra -fopenmp -o demo src/demo_sem_reduction.c && ./demo entradas/intercalada.txt 4 5"
+```
+
+### Relatório
+
+O relatório final é o [relatorio.pdf](relatorio.pdf), gerado a partir de [relatorio/relatorio.html](relatorio/relatorio.html) (que usa as figuras de `analise/graficos/`). Para gerar o PDF de novo, abra o HTML no Chrome ou no Edge e use Imprimir → Salvar como PDF (A4, sem cabeçalho e rodapé do navegador), ou:
+
+```bash
+chrome --headless --no-pdf-header-footer --print-to-pdf=relatorio.pdf relatorio/relatorio.html
+```
+
+[Saída da suíte funcional completa](resultados/validacao_testes.csv) · [Validação da coleta](resultados/validacao_resultados.csv)
