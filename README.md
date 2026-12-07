@@ -87,7 +87,11 @@ O programa cria automaticamente o diretório `resultados/` (caso não exista) e 
 
 ### 1. Construir ou baixar a imagem Docker
 
-[A preencher]
+Na raiz do repositório, com o Docker ativo, construa a imagem Debian com GCC e OpenMP.
+
+```bash
+docker build -t so2-openmp .
+```
 
 ### 2. Gerar os arquivos de entrada
 
@@ -151,8 +155,23 @@ python3 scripts/validar_resultados.py
 
 ### 5. Reproduzir todos os experimentos
 
-[A preencher]
+Execute na raiz do projeto, com Python 3 e Docker. O executor arquiva a coleta anterior em `resultados/backup_*`, constrói a imagem, usa as entradas existentes e executa as partes A, B e C em cinco repetições, além de 14 rodadas instrumentadas.
+
+```bash
+python3 scripts/rodar_experimentos.py --repeticoes 5
+```
+
+Use `--pular-build` para reutilizar a imagem da etapa 1 ou `--recalibrar` para repetir a calibração.
 
 ### 6. Gerar os gráficos a partir da pasta `resultados/`
 
-[A preencher]
+Para reproduzir a análise da coleta já incluída, use Python 3.9 ou posterior na raiz do projeto.
+
+```bash
+python3 -m pip install matplotlib
+python3 scripts/analisar_openmp.py --resultados resultados --saida analise
+```
+
+O script grava os PNGs em [analise/graficos](analise/graficos/) e os resumos em [analise/tabelas](analise/tabelas/). Os tempos oficiais e o speedup usam cinco repetições. As linhas `B_instr` fornecem a identificação das rodadas da figura por thread.
+
+[Relatório em PDF](relatorio_completo_openmp.pdf) · [Saída da suíte funcional completa](resultados/validacao_testes.csv). A suíte anexada foi executada com o código desta revisão em Ubuntu no WSL, usando GCC 15.2.0 e OpenMP.

@@ -1,0 +1,15 @@
+teste,configuracao,esperado,obtido,status
+borda.txt,121 configuracoes,6 primos em 17 elementos; soma das iteracoes = 17 nas instrumentadas,todas as configuracoes conferem,OK
+um_primo.txt,121 configuracoes,1 primos em 1 elementos; soma das iteracoes = 1 nas instrumentadas,todas as configuracoes conferem,OK
+um_par.txt,121 configuracoes,0 primos em 1 elementos; soma das iteracoes = 1 nas instrumentadas,todas as configuracoes conferem,OK
+intercalada_1000.txt,121 configuracoes,500 primos em 1000 elementos; soma das iteracoes = 1000 nas instrumentadas,todas as configuracoes conferem,OK
+concentrada_1000.txt,121 configuracoes,500 primos em 1000 elementos; soma das iteracoes = 1000 nas instrumentadas,todas as configuracoes conferem,OK
+intercalada_1001.txt,121 configuracoes,500 primos em 1001 elementos; soma das iteracoes = 1001 nas instrumentadas,todas as configuracoes conferem,OK
+so_baratos_1000.txt,121 configuracoes,0 primos em 1000 elementos; soma das iteracoes = 1000 nas instrumentadas,todas as configuracoes conferem,OK
+so_caros_100.txt,121 configuracoes,100 primos em 100 elementos; soma das iteracoes = 100 nas instrumentadas,todas as configuracoes conferem,OK
+sequencia_2_100000.txt,121 configuracoes,9592 primos em 99999 elementos; soma das iteracoes = 99999 nas instrumentadas,todas as configuracoes conferem,OK
+sem --versao,teste negativo,codigo de saida != 0 e sem CSV,codigo de saida 1,OK
+--versao invalida,teste negativo,codigo de saida != 0 e sem CSV,codigo de saida 1,OK
+--schedule invalido,teste negativo,codigo de saida != 0 e sem CSV,codigo de saida 1,OK
+arquivo inexistente,teste negativo,codigo de saida != 0 e sem CSV,codigo de saida 1,OK
+arquivo vazio,teste negativo,codigo de saida != 0 e sem CSV,codigo de saida 1,OK
