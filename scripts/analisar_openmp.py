@@ -233,12 +233,17 @@ def resumir_docker(tempos, inspect, stats, saida):
 
 def configurar_figuras():
     plt.rcParams.update({
-        "font.family": "DejaVu Sans", "font.size": 10, "text.color": "#18283b",
-        "axes.labelcolor": "#18283b", "axes.titlecolor": "#18283b", "axes.spines.top": False,
-        "axes.spines.right": False, "axes.edgecolor": "#98a5b5", "axes.axisbelow": True,
-        "xtick.color": "#34465a", "ytick.color": "#34465a", "legend.frameon": False,
-        "grid.color": "#dce3ea", "grid.linewidth": 0.8, "savefig.facecolor": "white",
+        "font.family": "DejaVu Sans", "font.size": 10, "text.color": "black",
+        "axes.labelcolor": "black", "axes.titlecolor": "black", "axes.edgecolor": "#444444",
+        "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,
+        "xtick.color": "black", "ytick.color": "black", "legend.frameon": False,
+        "grid.color": "#dddddd", "grid.linewidth": 0.7, "savefig.facecolor": "white",
+        "axes.titlesize": 11, "axes.titleweight": "bold",
     })
+
+
+# Tons de cinza e um azul: os gráficos devem ler bem impressos em preto e branco.
+CINZAS = ("#1f4e79", "#7f7f7f", "#bfbfbf", "#404040")
 
 
 def decimal(valor, _):
@@ -246,129 +251,96 @@ def decimal(valor, _):
 
 
 def salvar(fig, pasta, nome):
-    fig.savefig(pasta / f"{nome}.png", dpi=240, bbox_inches="tight", pad_inches=0.14)
+    fig.savefig(pasta / f"{nome}.png", dpi=200, bbox_inches="tight", pad_inches=0.1)
     plt.close(fig)
 
 
-def pt(x, d):
-    return f"{x:.{d}f}".replace(".", ",")
-
-
 def figura_a(tempos, speedups, pasta):
-    # Curva de speedup em função do número de threads, uma série por limite de CPU
-    # no mesmo eixo (tracejado = speedup ideal min(threads, cpus)).
-    fig, (sp, ax) = plt.subplots(1, 2, figsize=(10.5, 4.2), layout="constrained",
-                                 gridspec_kw={"width_ratios": [1, 1.3]})
-    cores = ("#225b85", "#008071", "#ac5829")
+    """Parte A: curva de speedup por número de threads, uma linha por limite de CPU."""
+    fig, ax = plt.subplots(figsize=(6.2, 3.6), layout="constrained")
     ts = [1, 2, 4, 8]
+    estilos = ("o-", "s-", "^-")
     for i, lim in enumerate(LIMITES_A):
-        media, dp = zip(*(speedups[chave_a(lim, t)] for t in ts))
-        sp.plot(range(4), [min(t, int(lim)) for t in ts], "--", color=cores[i], alpha=.5, lw=1.2)
-        sp.errorbar(range(4), media, yerr=dp, fmt="o-", color=cores[i], capsize=3,
-                    label=f"--cpus={lim}")
-        valores = [tempos[chave_a(lim, t)] for t in ("seq", 1, 2, 4, 8)]
-        medias, dps = zip(*valores)
-        ax.bar([j + (i - 1) * .25 for j in range(5)], medias, width=.23, yerr=dps,
-               capsize=2, color=cores[i], label=f"--cpus={lim}")
-    sp.set(xticks=range(4), xticklabels=ts, xlabel="Threads", ylabel="Speedup (×)",
-           ylim=(0, 4.4), title="Speedup (tracejado: ideal)")
-    sp.legend(loc="upper left", fontsize=8)
-    sp.grid(axis="y")
-    ax.set(xticks=range(5), xticklabels=["Seq.", "1", "2", "4", "8"], xlabel="Threads",
-           ylabel="Tempo médio do laço (s)", title="Tempo")
-    ax.legend(ncol=3, loc="upper left", fontsize=8)
+        media = [speedups[chave_a(lim, t)][0] for t in ts]
+        ax.plot(range(4), media, estilos[i], color=CINZAS[i], label=f"--cpus={lim}")
+    ax.set(xticks=range(4), xticklabels=ts, xlabel="Threads", ylabel="Speedup", ylim=(0, 4))
+    ax.yaxis.set_major_formatter(FuncFormatter(decimal))
+    ax.legend(loc="upper left")
     ax.grid(axis="y")
     salvar(fig, pasta, "01_parte_a_tempo_speedup")
 
 
 def figura_b(tempos, pasta):
-    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.55), sharex=True, layout="constrained")
-    for ax, vetor in zip(axes, VETORES):
-        valores = [tempos[chave_b(vetor, p)] for p in POLITICAS]
-        medias, desvios = zip(*valores)
-        cores = ["#006859" if t == min(medias) else "#96b4cb" for t in medias]
-        ax.barh(range(7), medias, xerr=desvios, color=cores, height=.62, capsize=2)
-        ax.set(yticks=range(7), yticklabels=ROTULOS_B, xlabel="Tempo médio (s)")
-        ax.set_title(vetor.capitalize(), loc="left", fontweight="bold")
-        ax.invert_yaxis()
-        ax.grid(axis="x")
-        ax.tick_params(axis="y", labelsize=9, length=0)
-        ax.xaxis.set_major_formatter(FuncFormatter(decimal))
+    """Parte B: tempo de cada configuração, agrupado por vetor."""
+    fig, ax = plt.subplots(figsize=(7.2, 3.4), layout="constrained")
+    rotulos = [f"{s}\n{c.replace('padrao', 'padrão')}" for s, c in POLITICAS]
+    for i, vetor in enumerate(VETORES):
+        medias = [tempos[chave_b(vetor, p)][0] for p in POLITICAS]
+        ax.bar([k + (i - .5) * .38 for k in range(7)], medias, width=.36,
+               color=CINZAS[i], label=vetor.capitalize())
+    ax.set(xticks=range(7), ylabel="Tempo (s)", ylim=(0, 2.2))
+    ax.set_xticklabels(rotulos, fontsize=8.5)
+    ax.yaxis.set_major_formatter(FuncFormatter(decimal))
+    fig.legend(loc="outside upper center", ncol=2)
+    ax.grid(axis="y")
     salvar(fig, pasta, "02_parte_b_tempo")
 
 
 def figura_threads(observacoes, pasta):
-    fig, axes = plt.subplots(2,2,figsize=(10,6),layout="constrained",sharex="col",sharey="col")
-    cores = ("#205783","#009182","#c27730","#7a5292")
-    for i,vetor in enumerate(VETORES):
-        for j,(campo,unidade) in enumerate((("tempo_s","Tempo por thread (s)"),("iteracoes","Iterações por thread (mil)"))):
-            ax=axes[i,j]
+    """Parte B instrumentada: iterações e tempo de cada thread em cada configuração."""
+    fig, axes = plt.subplots(2, 2, figsize=(8.6, 5.4), layout="constrained", sharex=True)
+    rotulos = [f"{s}\n{c.replace('padrao', 'padrão')}" for s, c in POLITICAS]
+    for i, vetor in enumerate(VETORES):
+        for j, (campo, titulo) in enumerate((("iteracoes", "iterações (mil)"), ("tempo_s", "tempo (s)"))):
+            ax = axes[j, i]
             for tid in range(4):
-                valores=[float(observacoes[(vetor,*p)][tid][campo]) for p in POLITICAS]
-                if campo=="iteracoes":
-                    valores=[v/1000 for v in valores]
-                ax.barh([k+(tid-1.5)*.20 for k in range(7)],valores,height=.18,color=cores[tid],label=f"T{tid}")
-            ax.set(yticks=range(7),yticklabels=ROTULOS_B,xlabel=unidade,title=vetor.capitalize())
-            ax.grid(axis="x")
-            ax.tick_params(labelsize=9)
-    for j in range(2):
-        axes[0,j].invert_yaxis()
-    fig.legend(*axes[0,0].get_legend_handles_labels(),loc="outside upper center",ncol=4)
-    salvar(fig,pasta,"03_parte_b_instrumentada")
+                valores = [float(observacoes[(vetor, *p)][tid][campo]) for p in POLITICAS]
+                if campo == "iteracoes":
+                    valores = [v / 1000 for v in valores]
+                ax.bar([k + (tid - 1.5) * .2 for k in range(7)], valores, width=.19,
+                       color=CINZAS[tid], label=f"T{tid}")
+            ax.set_title(f"{vetor.capitalize()}: {titulo}", loc="left")
+            ax.set_xticks(range(7))
+            ax.set_xticklabels(rotulos, fontsize=7.5)
+            ax.yaxis.set_major_formatter(FuncFormatter(decimal))
+            ax.grid(axis="y")
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside upper center", ncol=4)
+    salvar(fig, pasta, "03_parte_b_instrumentada")
 
 
 def figura_c(tempos, pasta):
-    fig, ax = plt.subplots(figsize=(8, 3.25), layout="constrained")
-    configs = [(n, lim) for n in (2, 4) for lim in LIMITES_C]
-    pares = [tempos[chave_c(lim, n)] for n, lim in configs]
-    medias, desvios = zip(*pares)
-    cores = ["#235c89", "#087766"] * 2
-    ax.barh(range(4), medias, xerr=desvios, color=cores, height=.55, capsize=3)
-    ax.set(yticks=range(4), yticklabels=[f"{n} threads · {lim}" for n, lim in configs],
-           xlabel="Tempo médio do laço (s)", xlim=(0, max(medias) * 1.16))
-    ax.invert_yaxis()
-    ax.grid(axis="x")
-    ax.xaxis.set_major_formatter(FuncFormatter(decimal))
-    for y, t in enumerate(medias):
-        ax.text(.06, y, pt(t, 3) + " s", va="center", color="white", fontsize=10)
+    """Parte C: --cpus=2 contra --cpuset-cpus=0,1, com 2 e 4 threads."""
+    fig, ax = plt.subplots(figsize=(5.2, 3.2), layout="constrained")
+    for i, (lim, nome) in enumerate(zip(LIMITES_C, LEGENDA_C)):
+        medias = [tempos[chave_c(lim, n)][0] for n in (2, 4)]
+        barras = ax.bar([k + (i - .5) * .36 for k in range(2)], medias, width=.34,
+                        color=CINZAS[i], label=nome)
+        ax.bar_label(barras, labels=[f"{m:.2f}".replace(".", ",") for m in medias], fontsize=8.5)
+    ax.set(xticks=range(2), xticklabels=["2 threads", "4 threads"], ylabel="Tempo (s)", ylim=(0, 2.4))
+    ax.yaxis.set_major_formatter(FuncFormatter(decimal))
+    fig.legend(loc="outside upper center", ncol=2)
+    ax.grid(axis="y")
     salvar(fig, pasta, "04_parte_c_tempo")
 
 
 def figura_docker(inspect, amostras, pasta):
-    grupos=defaultdict(list)
+    """docker stats da Parte A: CPU média por execução, por threads e limite."""
+    por_config = defaultdict(list)
     for r in inspect:
-        pontos=amostras.get(chave(r,("execucao","container")), [])
-        if pontos:
-            grupos[chave(r)].append(max(p[1] for p in pontos))
-    fig=plt.figure(figsize=(10,5.8),layout="constrained")
-    grid=fig.add_gridspec(2,2,width_ratios=(1.6,1))
-    ax=fig.add_subplot(grid[0,:])
-    def barras(eixo, pos, configs, largura, nome, cor):
-        medias, desvios=zip(*(resumo(grupos[c]) for c in configs))
-        eixo.bar(pos,medias,width=largura,yerr=desvios,capsize=2,label=nome,color=cor)
-    cores=("#225b85","#008071","#ad6332","#825795","#5c7078")
-    for i,t in enumerate(("seq",1,2,4,8)):
-        barras(ax,[k+(i-2)*.14 for k in range(3)],[chave_a(l,t) for l in LIMITES_A],.13,str(t),cores[i])
-    for k,l in enumerate(LIMITES_A):
-        ax.hlines(int(l)*100,k-.42,k+.42,linestyle="--",color="#363636")
-    ax.set(xticks=range(3),xticklabels=["Quota 1","Quota 2","Quota 4"],title="A · Escalabilidade",ylabel="CPU (%)")
-    ax.legend(ncol=5,loc="upper left",title="Sequencial / threads",fontsize=8)
-    bx=fig.add_subplot(grid[1,0])
-    for i,v in enumerate(VETORES):
-        barras(bx,[k+(i-.5)*.35 for k in range(7)],[chave_b(v,p) for p in POLITICAS],.33,v.capitalize(),cores[i])
-    bx.set(xticks=range(7),xticklabels=[s+"\n"+c.replace("padrao","padrão") for s,c in POLITICAS],
-           title="B · Quota 2",ylabel="CPU (%)",ylim=(0,250))
-    bx.legend(loc="upper right",ncol=2,fontsize=8)
-    cx=fig.add_subplot(grid[1,1])
-    for i,t in enumerate((2,4)):
-        barras(cx,[k+(i-.5)*.32 for k in range(2)],[chave_c(l,t) for l in LIMITES_C],.30,f"{t} threads",cores[i])
-    cx.set(xticks=[0,1],xticklabels=["Quota 2","Cpuset 0,1"],title="C · Quota e afinidade",ylim=(0,250))
-    cx.legend(ncol=2,fontsize=8,loc="upper center")
-    for eixo in (bx,cx):
-        eixo.axhline(200,linestyle="--",color="#363636",lw=1)
-    for eixo in (ax,bx,cx):
-        eixo.grid(axis="y")
-    salvar(fig,pasta,"05_docker_cpu_por_limite")
+        pontos = amostras.get(chave(r, ("execucao", "container")), [])
+        if pontos and r["parte"] == "A":
+            por_config[chave(r)].append(mean(p[1] for p in pontos))
+    fig, ax = plt.subplots(figsize=(6.2, 3.4), layout="constrained")
+    ts = ("seq", 1, 2, 4, 8)
+    estilos = ("o-", "s-", "^-")
+    for i, lim in enumerate(LIMITES_A):
+        medias = [mean(por_config[chave_a(lim, t)]) for t in ts]
+        ax.plot(range(5), medias, estilos[i], color=CINZAS[i], label=f"--cpus={lim}")
+    ax.set(xticks=range(5), xticklabels=["Seq.", "1", "2", "4", "8"], xlabel="Threads",
+           ylabel="CPU no docker stats (%)", ylim=(0, 350))
+    ax.legend(loc="upper left")
+    ax.grid(axis="y")
+    salvar(fig, pasta, "05_docker_cpu_por_limite")
 
 
 def main():
