@@ -46,7 +46,6 @@
   </table>
 </div>
 
-<!-- 1 -->
 <div class="secao">
 <h2>1. Arquitetura</h2>
 <p>O projeto é um programa em C (src/primos_omp.c) que lê um vetor de números e conta quantos são primos usando a função eh_primo do enunciado. A versão seq faz isso num laço comum. A versão omp faz o mesmo laço dividido entre várias threads com OpenMP.</p>
@@ -112,15 +111,14 @@
 <tr><td>Gravação de tempos.csv e threads.csv</td><td>src/primos_omp.c, linhas 69 a 118</td></tr>
 <tr><td>Escolha do valor caro e criação dos vetores</td><td>geradores/gerar_entradas.py, linhas 38 a 68</td></tr>
 <tr><td>Calibração do tamanho dos vetores</td><td>geradores/gerar_entradas.py, linhas 107 a 175</td></tr>
-<tr><td>Limites de CPU usados em cada parte</td><td>scripts/rodar_experimentos.py, linhas 35 a 37</td></tr>
-<tr><td>docker run de cada execução</td><td>scripts/rodar_experimentos.py, linha 158</td></tr>
-<tr><td>docker inspect e docker stats a cada 1 s</td><td>scripts/rodar_experimentos.py, linhas 98 a 124</td></tr>
+<tr><td>Limites de CPU usados em cada parte</td><td>scripts/rodar_experimentos.py, linhas 34 a 36</td></tr>
+<tr><td>docker run de cada execução</td><td>scripts/rodar_experimentos.py, linha 155</td></tr>
+<tr><td>docker inspect e docker stats a cada 1 s</td><td>scripts/rodar_experimentos.py, linhas 97 a 121</td></tr>
 <tr><td>Compilação com gcc -O2 -Wall -Wextra -fopenmp</td><td>Dockerfile, linha 14</td></tr>
-<tr><td>Teste extra da Questão 2 (laço sem reduction)</td><td>src/demo_sem_reduction.c, linhas 79 a 93</td></tr>
+<tr><td>Teste extra da Questão 2 (laço sem reduction)</td><td>src/demo_sem_reduction.c, linhas 69 a 82</td></tr>
 </table>
 </div>
 
-<!-- 2 -->
 <div class="secao">
 <h2>2. Ambiente</h2>
 <p>Todos os testes oficiais rodaram no mesmo notebook, no dia 07/12/2026, ligado na tomada e no modo de energia Alto desempenho. O script salvou essas informações em resultados/ambiente.txt antes de começar.</p>
@@ -154,7 +152,6 @@
 <p>Usamos 200 mil elementos em tudo, sendo 100 mil primos. Cada configuração rodou 5 vezes (as rodadas instrumentadas, uma vez), num total de 179 execuções. Nenhuma falhou.</p>
 </div>
 
-<!-- 3 -->
 <div class="secao">
 <h2>3. Validação</h2>
 <p>Antes de confiar nos tempos, conferimos se o programa conta certo. Os testes da primeira tabela rodaram cada arquivo da pasta tests/ em 121 combinações de versão, threads, schedule e chunk (scripts/rodar_testes.py). A segunda tabela confere os dados da coleta oficial (scripts/validar_resultados.py).</p>
@@ -200,7 +197,6 @@
 <p>Rodamos a suíte e o validador de novo na revisão final, e tudo passou (14 de 14 testes e 12 de 12 conferências).</p>
 </div>
 
-<!-- 4 -->
 <div class="secao">
 <h2>4. Resultados</h2>
 <p>Os números são a média de 5 execuções, com o desvio padrão depois do ±. Speedup é o tempo sequencial dividido pelo tempo paralelo, sempre com o mesmo limite de CPU. Eficiência é o speedup dividido pelo número de threads. O speedup de cada configuração é a média dos speedups de cada repetição. Por ser um notebook, a variação entre repetições foi maior em alguns casos (até ± 0,35 s).</p>
@@ -278,7 +274,6 @@
 <figcaption>Figura 6. CPU média medida pelo docker stats na Parte A.</figcaption></figure>
 </div>
 
-<!-- 5 -->
 <div class="secao">
 <h2>5. Respostas</h2>
 <h3 style="margin-top:0">Questões do Grupo 5</h3>
@@ -286,7 +281,7 @@
 <div class="q">
 <p class="pergunta">1. Qual a diferença conceitual entre o OpenMP distribuir iterações de um laço e o sistema operacional escalonar threads?</p>
 <p>O OpenMP decide <b>o que</b> cada thread vai fazer: quais posições do vetor ficam com cada uma. Isso acontece dentro do nosso programa, pela biblioteca do OpenMP, e é o que a cláusula schedule controla. O sistema operacional decide <b>quando e onde</b> cada thread roda: em qual CPU, por quanto tempo e quem espera. Para o kernel, as threads são tarefas comuns. Ele não sabe nada sobre o laço.</p>
-<p>Isso apareceu nos testes. Na Parte A com --cpus=1 e 8 threads, o OpenMP dividiu o vetor em 8 partes iguais, mas o kernel só tinha 1 CPU de tempo para dar ao container, e o resultado foi 4,797 s contra 2,852 s do sequencial. No código, a divisão do OpenMP é configurada nas linhas 209 e 213 de src/primos_omp.c. O limite de CPU não aparece no programa: vem do docker run (scripts/rodar_experimentos.py, linha 158).</p>
+<p>Isso apareceu nos testes. Na Parte A com --cpus=1 e 8 threads, o OpenMP dividiu o vetor em 8 partes iguais, mas o kernel só tinha 1 CPU de tempo para dar ao container, e o resultado foi 4,797 s contra 2,852 s do sequencial. No código, a divisão do OpenMP é configurada nas linhas 209 e 213 de src/primos_omp.c. O limite de CPU não aparece no programa: vem do docker run (scripts/rodar_experimentos.py, linha 155).</p>
 </div>
 
 <div class="q">
@@ -360,7 +355,7 @@
 
 <div class="q">
 <p class="pergunta">2. Qual mecanismo do Linux garante que cada container enxergue uma árvore isolada de processos?</p>
-<p>Os <b>namespaces</b>, mais especificamente o namespace de PID. Dentro do container, o primeiro processo ganha o PID 1 e só enxerga os próprios filhos, não os processos do computador nem os de outros containers. No nosso caso, o docker run chama o primos_omp direto (scripts/rodar_experimentos.py, linha 158), então ele é o PID 1 do seu container. Cada uma das 179 execuções teve seu próprio container, de so2-exec-1 a so2-exec-179.</p>
+<p>Os <b>namespaces</b>, mais especificamente o namespace de PID. Dentro do container, o primeiro processo ganha o PID 1 e só enxerga os próprios filhos, não os processos do computador nem os de outros containers. No nosso caso, o docker run chama o primos_omp direto (scripts/rodar_experimentos.py, linha 155), então ele é o PID 1 do seu container. Cada uma das 179 execuções teve seu próprio container, de so2-exec-1 a so2-exec-179.</p>
 </div>
 
 <div class="q">
@@ -374,7 +369,6 @@
 </div>
 </div>
 
-<!-- 6 -->
 <div class="secao">
 <h2>6. Conclusão</h2>
 <table>

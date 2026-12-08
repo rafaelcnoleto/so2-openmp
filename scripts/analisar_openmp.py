@@ -1,10 +1,3 @@
-"""Gera figuras PNG e tabelas CSV a partir das medições do projeto SO2/OpenMP.
-
-Na raiz do repositório:
-  python -m pip install matplotlib
-  python caminho/para/analisar_openmp.py --resultados resultados --saida analise
-"""
-
 import argparse
 from collections import Counter, defaultdict
 import csv
@@ -242,7 +235,6 @@ def configurar_figuras():
     })
 
 
-# Tons de cinza e um azul: os gráficos devem ler bem impressos em preto e branco.
 CINZAS = ("#1f4e79", "#7f7f7f", "#bfbfbf", "#404040")
 
 
@@ -256,7 +248,6 @@ def salvar(fig, pasta, nome):
 
 
 def figura_a(tempos, speedups, pasta):
-    """Parte A: curva de speedup por número de threads, uma linha por limite de CPU."""
     fig, ax = plt.subplots(figsize=(6.2, 3.6), layout="constrained")
     ts = [1, 2, 4, 8]
     estilos = ("o-", "s-", "^-")
@@ -271,7 +262,6 @@ def figura_a(tempos, speedups, pasta):
 
 
 def figura_b(tempos, pasta):
-    """Parte B: tempo de cada configuração, agrupado por vetor."""
     fig, ax = plt.subplots(figsize=(7.2, 3.4), layout="constrained")
     rotulos = [f"{s}\n{c.replace('padrao', 'padrão')}" for s, c in POLITICAS]
     for i, vetor in enumerate(VETORES):
@@ -287,7 +277,6 @@ def figura_b(tempos, pasta):
 
 
 def figura_threads(observacoes, pasta):
-    """Parte B instrumentada: iterações e tempo de cada thread em cada configuração."""
     fig, axes = plt.subplots(2, 2, figsize=(8.6, 5.4), layout="constrained", sharex=True)
     rotulos = [f"{s}\n{c.replace('padrao', 'padrão')}" for s, c in POLITICAS]
     for i, vetor in enumerate(VETORES):
@@ -309,7 +298,6 @@ def figura_threads(observacoes, pasta):
 
 
 def figura_c(tempos, pasta):
-    """Parte C: --cpus=2 contra --cpuset-cpus=0,1, com 2 e 4 threads."""
     fig, ax = plt.subplots(figsize=(5.2, 3.2), layout="constrained")
     for i, (lim, nome) in enumerate(zip(LIMITES_C, LEGENDA_C)):
         medias = [tempos[chave_c(lim, n)][0] for n in (2, 4)]
@@ -324,7 +312,6 @@ def figura_c(tempos, pasta):
 
 
 def figura_docker(inspect, amostras, pasta):
-    """docker stats da Parte A: CPU média por execução, por threads e limite."""
     por_config = defaultdict(list)
     for r in inspect:
         pontos = amostras.get(chave(r, ("execucao", "container")), [])

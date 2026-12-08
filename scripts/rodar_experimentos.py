@@ -31,7 +31,6 @@ PARES_PARTE_B = [
     ("guided", 1000),
 ]
  
-# (flag do docker run, rotulo gravado no CSV)
 LIMITES_A = [("--cpus=1", "1"), ("--cpus=2", "2"), ("--cpus=4", "4")]
 LIMITE_B = ("--cpus=2", "2")
 LIMITES_C = [("--cpus=2", "2"), ("--cpuset-cpus=0,1", "cpuset-0-1")]
@@ -69,7 +68,6 @@ class Executor:
             "-v", f"{os.path.join(RAIZ, 'entradas')}:/app/entradas",
             "-v", f"{RESULTADOS}:/app/resultados",
         ]
-        # No Linux, roda com o UID do usuario para os CSVs nao ficarem com dono root
         if hasattr(os, "getuid"):
             vols = ["--user", f"{os.getuid()}:{os.getgid()}"] + vols
         return vols
@@ -96,7 +94,6 @@ class Executor:
         return subprocess.run(self.docker + args, capture_output=True, text=True)
  
     def _monitorar(self, nome, meta, proc):
-        """docker inspect (limites efetivos) + docker stats a cada 1 s."""
         base = [self.contador, nome] + [meta[c] for c in COLUNAS_META]
  
         inspecionado = None
@@ -185,8 +182,6 @@ class Executor:
  
  
 def preparar_resultados():
-    """tempos.csv e threads.csv sao abertos em modo append: uma segunda rodada
-    duplicaria as linhas e quebraria a validacao. Move os antigos para backup."""
     os.makedirs(RESULTADOS, exist_ok=True)
     existentes = [n for n in ARQUIVOS_DA_RODADA if os.path.exists(os.path.join(RESULTADOS, n))]
     if existentes:
@@ -196,7 +191,6 @@ def preparar_resultados():
         for nome in existentes:
             shutil.move(os.path.join(RESULTADOS, nome), os.path.join(backup, nome))
         print(f"Resultados anteriores movidos para resultados/backup_{carimbo}/")
-    # Criado sempre, mesmo vazio: registra que a rodada nao teve falhas
     with open(os.path.join(RESULTADOS, "falhas_execucao.csv"), "w", newline="", encoding="utf-8") as f:
         csv.writer(f, lineterminator="\n").writerow(CAB_FALHAS)
  
@@ -222,8 +216,6 @@ def ram_total_host():
  
  
 def registrar_ambiente(ex):
-    """Itens da subsecao Ambiente do enunciado + o que o container enxerga
-    em cada limite (evidencia para a pergunta 8 / Parte C)."""
     sonda = (
         "echo \"nproc: $(nproc)\"; "
         "echo \"cpus permitidas: $(grep Cpus_allowed_list /proc/self/status | cut -f2)\"; "
@@ -293,14 +285,12 @@ def main():
  
     entradas_existem = all(os.path.isfile(os.path.join(RAIZ, a)) for a in (ENTRADA_INTER, ENTRADA_CONC))
     if args.recalibrar or not entradas_existem:
-        # Calibracao dentro do container, como pede o README
         ex.container(["python3", "geradores/gerar_entradas.py", "--calibrar"])
     else:
         print("Entradas ja existem em entradas/: reaproveitando (use --recalibrar para regerar)")
  
     ex.container(["python3", "scripts/validar_resultados.py", "--apenas-entradas"])
  
-    # Repeticoes no laco externo: o ruido da maquina se espalha entre as configuracoes
     for rep in range(1, args.repeticoes + 1):
         print(f"\n##### Repeticao {rep}/{args.repeticoes} #####", flush=True)
  

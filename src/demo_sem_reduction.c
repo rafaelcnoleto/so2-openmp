@@ -1,12 +1,3 @@
-/*
- * Experimento complementar da Questao 2: o que acontece com a contagem quando
- * o acumulador compartilhado e incrementado sem reduction nem sincronizacao.
- *
- * Uso: ./demo_sem_reduction <vetor.txt> [threads] [repeticoes]
- * Compilacao: gcc -O2 -Wall -Wextra -fopenmp -o demo_sem_reduction src/demo_sem_reduction.c
- *
- * Saida (stdout, CSV): versao,threads,repeticao,primos,esperado,tempo_s
- */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -73,7 +64,6 @@ int main(int argc, char *argv[]) {
 
     printf("versao,threads,repeticao,primos,esperado,tempo_s\n");
     for (int r = 1; r <= repeticoes; r++) {
-        /* Versao incorreta: total e compartilhado e total++ e ler-somar-gravar. */
         uint64_t total = 0;
         double t0 = omp_get_wtime();
         #pragma omp parallel for schedule(static, 1)
@@ -84,7 +74,6 @@ int main(int argc, char *argv[]) {
         printf("sem_reduction,%d,%d,%llu,%llu,%.6f\n", threads, r,
                (unsigned long long)total, (unsigned long long)esperado, t1 - t0);
 
-        /* Versao correta, igual a do primos_omp.c. */
         uint64_t total_red = 0;
         t0 = omp_get_wtime();
         #pragma omp parallel for schedule(static, 1) reduction(+:total_red)
