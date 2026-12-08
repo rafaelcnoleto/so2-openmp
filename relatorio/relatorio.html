@@ -123,13 +123,13 @@
 <!-- 2 -->
 <div class="secao">
 <h2>2. Ambiente</h2>
-<p>Todos os testes oficiais rodaram no mesmo computador, no dia 06/12/2026. O script salvou essas informações em resultados/ambiente.txt antes de começar.</p>
+<p>Todos os testes oficiais rodaram no mesmo notebook, no dia 07/12/2026, ligado na tomada e no modo de energia Alto desempenho. O script salvou essas informações em resultados/ambiente.txt antes de começar.</p>
 <table>
 <tr><th>Item</th><th>Valor</th></tr>
-<tr><td>Processador</td><td>AMD Ryzen 5 5600, 6 núcleos físicos e 12 lógicos</td></tr>
-<tr><td>Memória</td><td>31,9 GiB (15,58 GiB liberados para o Docker)</td></tr>
-<tr><td>Sistema</td><td>Windows 10 com Docker Desktop 29.10.1 usando WSL2</td></tr>
-<tr><td>Kernel</td><td>Linux 6.18.40.1-microsoft-standard-WSL2</td></tr>
+<tr><td>Processador</td><td>AMD Ryzen 3 5300U, 4 núcleos físicos e 8 lógicos</td></tr>
+<tr><td>Memória</td><td>9,8 GiB (4,7 GiB liberados para o Docker)</td></tr>
+<tr><td>Sistema</td><td>Windows 11 com Docker Desktop 4.79 (Docker Engine 29.5.3) usando WSL2</td></tr>
+<tr><td>Kernel</td><td>Linux 6.6.87.2-microsoft-standard-WSL2</td></tr>
 <tr><td>Imagem</td><td>so2-openmp, baseada em Debian 12</td></tr>
 <tr><td>Compilador</td><td>GCC 12.2.0 com gcc -O2 -Wall -Wextra -fopenmp</td></tr>
 </table>
@@ -137,23 +137,21 @@
 <h3>Limites dos containers</h3>
 <table>
 <tr><th>Opção</th><th>Usada em</th><th>O que o container viu</th></tr>
-<tr><td>--cpus=1</td><td>Parte A</td><td>cota de 1 CPU, mas enxergando as 12 CPUs</td></tr>
-<tr><td>--cpus=2</td><td>Partes A, B e C</td><td>cota de 2 CPUs, enxergando as 12 CPUs</td></tr>
-<tr><td>--cpus=4</td><td>Parte A</td><td>cota de 4 CPUs, enxergando as 12 CPUs</td></tr>
+<tr><td>--cpus=1</td><td>Parte A</td><td>cota de 1 CPU, mas enxergando as 8 CPUs</td></tr>
+<tr><td>--cpus=2</td><td>Partes A, B e C</td><td>cota de 2 CPUs, enxergando as 8 CPUs</td></tr>
+<tr><td>--cpus=4</td><td>Parte A</td><td>cota de 4 CPUs, enxergando as 8 CPUs</td></tr>
 <tr><td>--cpuset-cpus=0,1</td><td>Parte C</td><td>só as CPUs 0 e 1, sem cota de tempo</td></tr>
 </table>
 <p>Não colocamos limite de memória, porque a atividade do nosso grupo não pede.</p>
 
 <h3>Calibração</h3>
 <p>O valor barato é 100000000, que é par e sai na primeira divisão. O valor caro é 99999989, o maior primo abaixo de 100000000, encontrado com a própria eh_primo. Os dois vetores têm exatamente os mesmos números: metade barata e metade cara. No intercalado eles se alternam e no concentrado os baratos vêm todos primeiro.</p>
-<p>Começamos com 200 mil elementos e fomos dobrando até a versão sequencial passar de 2 segundos:</p>
+<p>O script começa com 200 mil elementos e vai dobrando até a versão sequencial passar de 2 segundos. Neste notebook, o primeiro tamanho já passou:</p>
 <table>
-<tr><th class="n">Elementos</th><th class="n">Tempo médio sequencial</th><th>Passou de 2 s?</th></tr>
-<tr><td class="n">200.000</td><td class="n">0,833 s</td><td>não</td></tr>
-<tr><td class="n">400.000</td><td class="n">1,630 s</td><td>não</td></tr>
-<tr><td class="n">800.000</td><td class="n">3,284 s</td><td><b>sim</b></td></tr>
+<tr><th class="n">Elementos</th><th class="n">Tempo médio sequencial (3 rodadas)</th><th>Passou de 2 s?</th></tr>
+<tr><td class="n">200.000</td><td class="n">2,791 s</td><td><b>sim</b></td></tr>
 </table>
-<p>Usamos 800 mil elementos em tudo. Cada configuração rodou 5 vezes (as rodadas instrumentadas, uma vez), num total de 179 execuções. Nenhuma falhou.</p>
+<p>Usamos 200 mil elementos em tudo, sendo 100 mil primos. Cada configuração rodou 5 vezes (as rodadas instrumentadas, uma vez), num total de 179 execuções. Nenhuma falhou.</p>
 </div>
 
 <!-- 3 -->
@@ -183,12 +181,12 @@
 <h3>Conferência da coleta oficial</h3>
 <table>
 <tr><th>Conferência</th><th>Esperado</th><th>Obtido</th></tr>
-<tr><td>Vetores de entrada</td><td>mesmos valores nos dois, na ordem certa</td><td>800.000 elementos certos em cada</td></tr>
-<tr><td><b>Total de primos</b></td><td>toda execução paralela igual à sequencial</td><td>as 179 execuções deram 400.000</td></tr>
+<tr><td>Vetores de entrada</td><td>mesmos valores nos dois, na ordem certa</td><td>200.000 elementos certos em cada</td></tr>
+<tr><td><b>Total de primos</b></td><td>toda execução paralela igual à sequencial</td><td>as 179 execuções deram 100.000</td></tr>
 <tr><td>Execuções da Parte A</td><td>75</td><td>75</td></tr>
 <tr><td>Execuções da Parte B</td><td>70, mais 14 instrumentadas</td><td>70 e 14</td></tr>
 <tr><td>Execuções da Parte C</td><td>20</td><td>20</td></tr>
-<tr><td><b>Soma das iterações</b></td><td>igual ao tamanho do vetor em toda rodada instrumentada</td><td>800.000 nas 14 rodadas</td></tr>
+<tr><td><b>Soma das iterações</b></td><td>igual ao tamanho do vetor em toda rodada instrumentada</td><td>200.000 nas 14 rodadas</td></tr>
 <tr><td>Formato dos CSVs</td><td>cabeçalho e colunas certos</td><td>certo</td></tr>
 </table>
 
@@ -197,7 +195,7 @@
 <tr><th>Conferência</th><th>Esperado</th><th>Obtido</th></tr>
 <tr><td>Compilar com -O2 -Wall -Wextra -fopenmp</td><td>nenhum aviso</td><td>nenhum aviso (GCC 12.2 e 13.3)</td></tr>
 <tr><td>Limite de cada container (docker inspect)</td><td>igual à opção usada</td><td>certo nas 179 execuções</td></tr>
-<tr><td>Laço sem reduction (Questão 2)</td><td>contagem errada</td><td>200.000 em vez de 400.000</td></tr>
+<tr><td>Laço sem reduction (Questão 2)</td><td>contagem errada</td><td>50.000 em vez de 100.000</td></tr>
 </table>
 <p>Rodamos a suíte e o validador de novo na revisão final, e tudo passou (14 de 14 testes e 12 de 12 conferências).</p>
 </div>
@@ -205,40 +203,40 @@
 <!-- 4 -->
 <div class="secao">
 <h2>4. Resultados</h2>
-<p>Os números são a média de 5 execuções, com o desvio padrão depois do ±. Speedup é o tempo sequencial dividido pelo tempo paralelo, sempre com o mesmo limite de CPU. Eficiência é o speedup dividido pelo número de threads.</p>
+<p>Os números são a média de 5 execuções, com o desvio padrão depois do ±. Speedup é o tempo sequencial dividido pelo tempo paralelo, sempre com o mesmo limite de CPU. Eficiência é o speedup dividido pelo número de threads. O speedup de cada configuração é a média dos speedups de cada repetição. Por ser um notebook, a variação entre repetições foi maior em alguns casos (até ± 0,35 s).</p>
 
 <h3>Parte A: threads e limite de CPU</h3>
 <p>Vetor intercalado, schedule static com chunk padrão.</p>
 <table>
 <tr><th>Threads</th><th class="n">--cpus=1</th><th class="n">--cpus=2</th><th class="n">--cpus=4</th></tr>
-<tr><td>Sequencial</td><td class="n">3,304 ± 0,026 s</td><td class="n">3,296 ± 0,017 s</td><td class="n">3,303 ± 0,014 s</td></tr>
-<tr><td>1</td><td class="n">3,290 ± 0,023 s</td><td class="n">3,290 ± 0,015 s</td><td class="n">3,296 ± 0,020 s</td></tr>
-<tr><td>2</td><td class="n">3,460 ± 0,094 s</td><td class="n">1,787 ± 0,020 s</td><td class="n">1,781 ± 0,044 s</td></tr>
-<tr><td>4</td><td class="n">3,941 ± 0,048 s</td><td class="n">1,958 ± 0,036 s</td><td class="n"><b>1,015 ± 0,018 s</b></td></tr>
-<tr><td>8</td><td class="n">4,842 ± 0,078 s</td><td class="n">2,400 ± 0,029 s</td><td class="n">1,215 ± 0,027 s</td></tr>
+<tr><td>Sequencial</td><td class="n">2,852 ± 0,081 s</td><td class="n">2,795 ± 0,020 s</td><td class="n">2,944 ± 0,348 s</td></tr>
+<tr><td>1</td><td class="n">2,813 ± 0,048 s</td><td class="n">2,793 ± 0,016 s</td><td class="n">2,916 ± 0,223 s</td></tr>
+<tr><td>2</td><td class="n">2,992 ± 0,141 s</td><td class="n">1,640 ± 0,061 s</td><td class="n">1,646 ± 0,088 s</td></tr>
+<tr><td>4</td><td class="n">3,432 ± 0,308 s</td><td class="n">1,945 ± 0,240 s</td><td class="n"><b>1,003 ± 0,085 s</b></td></tr>
+<tr><td>8</td><td class="n">4,797 ± 0,321 s</td><td class="n">2,577 ± 0,200 s</td><td class="n">1,402 ± 0,076 s</td></tr>
 </table>
 <table>
 <tr><th>Threads</th><th class="n">--cpus=1</th><th class="n">--cpus=2</th><th class="n">--cpus=4</th></tr>
-<tr><td>1</td><td class="n">speedup 1,00 (100%)</td><td class="n">1,00 (100%)</td><td class="n">1,00 (100%)</td></tr>
-<tr><td>2</td><td class="n">0,96 (48%)</td><td class="n">1,84 (92%)</td><td class="n">1,86 (93%)</td></tr>
-<tr><td>4</td><td class="n">0,84 (21%)</td><td class="n">1,68 (42%)</td><td class="n"><b>3,25 (81%)</b></td></tr>
-<tr><td>8</td><td class="n">0,68 (9%)</td><td class="n">1,37 (17%)</td><td class="n">2,72 (34%)</td></tr>
+<tr><td>1</td><td class="n">speedup 1,01 (101%)</td><td class="n">1,00 (100%)</td><td class="n">1,01 (101%)</td></tr>
+<tr><td>2</td><td class="n">0,95 (48%)</td><td class="n">1,71 (85%)</td><td class="n">1,79 (89%)</td></tr>
+<tr><td>4</td><td class="n">0,83 (21%)</td><td class="n">1,45 (36%)</td><td class="n"><b>2,94 (74%)</b></td></tr>
+<tr><td>8</td><td class="n">0,60 (7%)</td><td class="n">1,09 (14%)</td><td class="n">2,10 (26%)</td></tr>
 </table>
 <figure><img src="../analise/graficos/01_parte_a_tempo_speedup.png" style="max-width:70%">
 <figcaption>Figura 2. Speedup por número de threads, uma linha para cada limite de CPU.</figcaption></figure>
-<p>O ganho aparece até o número de threads chegar ao número de CPUs. Passou disso, piora. Com 8 threads e 1 CPU, o programa ficou mais lento até que o sequencial.</p>
+<p>O ganho aparece até o número de threads chegar ao número de CPUs. Passou disso, piora. Com 8 threads e 1 CPU, o programa ficou bem mais lento que o sequencial (4,797 s contra 2,852 s).</p>
 
 <h3>Parte B: schedule e chunk</h3>
 <p>4 threads com --cpus=2.</p>
 <table>
 <tr><th>Schedule e chunk</th><th class="n">Intercalada</th><th class="n">Concentrada</th></tr>
-<tr><td>static, padrão</td><td class="n">1,936 ± 0,054 s</td><td class="n"><b>1,757 ± 0,028 s</b></td></tr>
-<tr><td>static, 1</td><td class="n"><b>1,781 ± 0,022 s</b></td><td class="n">1,961 ± 0,020 s</td></tr>
-<tr><td>static, 1000</td><td class="n">1,957 ± 0,040 s</td><td class="n">1,951 ± 0,033 s</td></tr>
-<tr><td>dynamic, 1</td><td class="n">1,940 ± 0,031 s</td><td class="n">1,933 ± 0,041 s</td></tr>
-<tr><td>dynamic, 1000</td><td class="n">1,932 ± 0,022 s</td><td class="n">1,972 ± 0,030 s</td></tr>
-<tr><td>guided, 1</td><td class="n">1,934 ± 0,053 s</td><td class="n">1,930 ± 0,049 s</td></tr>
-<tr><td>guided, 1000</td><td class="n">1,941 ± 0,044 s</td><td class="n">1,935 ± 0,018 s</td></tr>
+<tr><td>static, padrão</td><td class="n">1,751 ± 0,174 s</td><td class="n"><b>1,557 ± 0,074 s</b></td></tr>
+<tr><td>static, 1</td><td class="n"><b>1,584 ± 0,103 s</b></td><td class="n">1,767 ± 0,133 s</td></tr>
+<tr><td>static, 1000</td><td class="n">1,804 ± 0,066 s</td><td class="n">1,743 ± 0,123 s</td></tr>
+<tr><td>dynamic, 1</td><td class="n">1,815 ± 0,083 s</td><td class="n">1,742 ± 0,082 s</td></tr>
+<tr><td>dynamic, 1000</td><td class="n">1,676 ± 0,088 s</td><td class="n">1,781 ± 0,090 s</td></tr>
+<tr><td>guided, 1</td><td class="n">1,708 ± 0,072 s</td><td class="n">1,663 ± 0,069 s</td></tr>
+<tr><td>guided, 1000</td><td class="n">1,762 ± 0,113 s</td><td class="n">1,688 ± 0,026 s</td></tr>
 </table>
 <figure><img src="../analise/graficos/02_parte_b_tempo.png" style="max-width:80%">
 <figcaption>Figura 3. Tempo de cada configuração da Parte B, separado por vetor.</figcaption></figure>
@@ -247,11 +245,11 @@
 <p>Uma rodada por configuração. A tabela mostra os casos que mais chamaram atenção; todos os valores estão em resultados/threads.csv e na Figura 4.</p>
 <table>
 <tr><th>Caso</th><th>Thread 0</th><th>Thread 1</th><th>Thread 2</th><th>Thread 3</th></tr>
-<tr><td>Intercalada, static 1</td><td>200 mil it. / 0,001 s</td><td>200 mil it. / 1,757 s</td><td>200 mil it. / 0,001 s</td><td>200 mil it. / 1,755 s</td></tr>
-<tr><td>Concentrada, static padrão</td><td>200 mil it. / 0,0002 s</td><td>200 mil it. / 0,0003 s</td><td>200 mil it. / 1,759 s</td><td>200 mil it. / 1,767 s</td></tr>
-<tr><td>Intercalada, static padrão</td><td>200 mil it. / 1,951 s</td><td>200 mil it. / 1,836 s</td><td>200 mil it. / 1,940 s</td><td>200 mil it. / 1,934 s</td></tr>
-<tr><td>Intercalada, dynamic 1</td><td>210 mil it. / 1,926 s</td><td>203 mil it. / 1,926 s</td><td>188 mil it. / 1,926 s</td><td>198 mil it. / 1,926 s</td></tr>
-<tr><td>Concentrada, guided 1000</td><td>301 mil it. / 1,886 s</td><td>249 mil it. / 1,888 s</td><td>150 mil it. / 1,889 s</td><td>100 mil it. / 1,885 s</td></tr>
+<tr><td>Intercalada, static 1</td><td>50 mil it. / 0,0005 s</td><td>50 mil it. / 1,533 s</td><td>50 mil it. / 0,0024 s</td><td>50 mil it. / 1,536 s</td></tr>
+<tr><td>Concentrada, static padrão</td><td>50 mil it. / 0,0001 s</td><td>50 mil it. / 0,0001 s</td><td>50 mil it. / 1,636 s</td><td>50 mil it. / 1,643 s</td></tr>
+<tr><td>Intercalada, static padrão</td><td>50 mil it. / 1,514 s</td><td>50 mil it. / 1,660 s</td><td>50 mil it. / 1,601 s</td><td>50 mil it. / 1,614 s</td></tr>
+<tr><td>Concentrada, dynamic 1</td><td>39 mil it. / 1,684 s</td><td>24 mil it. / 1,682 s</td><td>25 mil it. / 1,682 s</td><td>111 mil it. / 1,684 s</td></tr>
+<tr><td>Concentrada, guided 1</td><td>75 mil it. / 1,708 s</td><td>64 mil it. / 1,708 s</td><td>36 mil it. / 1,708 s</td><td>25 mil it. / 1,708 s</td></tr>
 </table>
 <figure><img src="../analise/graficos/03_parte_b_instrumentada.png" style="max-width:92%">
 <figcaption>Figura 4. Iterações (em cima) e tempo (embaixo) de cada thread, em cada configuração.</figcaption></figure>
@@ -260,8 +258,8 @@
 <p>Vetor intercalado, static com chunk padrão.</p>
 <table>
 <tr><th>Threads</th><th class="n">--cpus=2</th><th class="n">--cpuset-cpus=0,1</th><th>Resultado</th></tr>
-<tr><td>2</td><td class="n">1,794 ± 0,022 s</td><td class="n">1,804 ± 0,021 s</td><td>praticamente iguais</td></tr>
-<tr><td>4</td><td class="n">1,956 ± 0,044 s</td><td class="n">1,772 ± 0,028 s</td><td>cpuset 9,4% mais rápido</td></tr>
+<tr><td>2</td><td class="n">1,557 ± 0,061 s</td><td class="n">1,629 ± 0,121 s</td><td>cpuset 4,6% mais lento, dentro da variação</td></tr>
+<tr><td>4</td><td class="n">1,695 ± 0,106 s</td><td class="n">1,547 ± 0,056 s</td><td>cpuset 8,8% mais rápido</td></tr>
 </table>
 <figure><img src="../analise/graficos/04_parte_c_tempo.png" style="max-width:60%">
 <figcaption>Figura 5. Tempo com --cpus=2 e com --cpuset-cpus=0,1.</figcaption></figure>
@@ -269,13 +267,13 @@
 <h3>Consumo no docker stats (Parte A)</h3>
 <table>
 <tr><th>Threads</th><th class="n">--cpus=1</th><th class="n">--cpus=2</th><th class="n">--cpus=4</th></tr>
-<tr><td>Sequencial</td><td class="n">90%</td><td class="n">90%</td><td class="n">90%</td></tr>
-<tr><td>1</td><td class="n">90%</td><td class="n">90%</td><td class="n">90%</td></tr>
-<tr><td>2</td><td class="n">92%</td><td class="n">148%</td><td class="n">149%</td></tr>
-<tr><td>4</td><td class="n">93%</td><td class="n">163%</td><td class="n">285%</td></tr>
-<tr><td>8</td><td class="n">95%</td><td class="n">163%</td><td class="n">306%</td></tr>
+<tr><td>Sequencial</td><td class="n">101%</td><td class="n">100%</td><td class="n">100%</td></tr>
+<tr><td>1</td><td class="n">101%</td><td class="n">100%</td><td class="n">99%</td></tr>
+<tr><td>2</td><td class="n">102%</td><td class="n">201%</td><td class="n">199%</td></tr>
+<tr><td>4</td><td class="n">101%</td><td class="n">204%</td><td class="n">279%</td></tr>
+<tr><td>8</td><td class="n">83%</td><td class="n">206%</td><td class="n">405%</td></tr>
 </table>
-<p>No docker stats, 100% significa uma CPU inteira ocupada. A memória ficou entre 7,6 e 8,2 MiB em todos os casos.</p>
+<p>No docker stats, 100% significa uma CPU inteira ocupada. Cada valor é a média das leituras feitas durante as 5 execuções. O caso de 4 threads com --cpus=4 durou só 1 s, e só 2 das 5 execuções tiveram leitura, por isso o valor é menos confiável. Os 405% passam um pouco do limite de 400% porque a leitura do docker stats cobre um intervalo curto. A memória ficou em torno de 2 MiB em todos os casos.</p>
 <figure><img src="../analise/graficos/05_docker_cpu_por_limite.png" style="max-width:70%">
 <figcaption>Figura 6. CPU média medida pelo docker stats na Parte A.</figcaption></figure>
 </div>
@@ -288,29 +286,29 @@
 <div class="q">
 <p class="pergunta">1. Qual a diferença conceitual entre o OpenMP distribuir iterações de um laço e o sistema operacional escalonar threads?</p>
 <p>O OpenMP decide <b>o que</b> cada thread vai fazer: quais posições do vetor ficam com cada uma. Isso acontece dentro do nosso programa, pela biblioteca do OpenMP, e é o que a cláusula schedule controla. O sistema operacional decide <b>quando e onde</b> cada thread roda: em qual CPU, por quanto tempo e quem espera. Para o kernel, as threads são tarefas comuns. Ele não sabe nada sobre o laço.</p>
-<p>Isso apareceu nos testes. Na Parte A com --cpus=1 e 8 threads, o OpenMP dividiu o vetor em 8 partes iguais, mas o kernel só tinha 1 CPU de tempo para dar ao container, e o resultado foi 4,842 s contra 3,304 s do sequencial. No código, a divisão do OpenMP é configurada nas linhas 209 e 213 de src/primos_omp.c. O limite de CPU não aparece no programa: vem do docker run (scripts/rodar_experimentos.py, linha 158).</p>
+<p>Isso apareceu nos testes. Na Parte A com --cpus=1 e 8 threads, o OpenMP dividiu o vetor em 8 partes iguais, mas o kernel só tinha 1 CPU de tempo para dar ao container, e o resultado foi 4,797 s contra 2,852 s do sequencial. No código, a divisão do OpenMP é configurada nas linhas 209 e 213 de src/primos_omp.c. O limite de CPU não aparece no programa: vem do docker run (scripts/rodar_experimentos.py, linha 158).</p>
 </div>
 
 <div class="q">
 <p class="pergunta">2. Por que a soma total exige a cláusula reduction? O que aconteceria se usássemos apenas total++ sem sincronização?</p>
 <p>A variável total é uma só para todas as threads. O total++ parece uma operação só, mas são três passos: ler o valor, somar 1 e gravar. Se duas threads fazem isso ao mesmo tempo, as duas leem o mesmo número e uma soma se perde. É uma condição de corrida, e o resultado sai menor do que deveria. Com reduction(+:total), cada thread soma numa cópia própria e o OpenMP junta as cópias no final do laço (linhas 213 e 237 de src/primos_omp.c).</p>
-<p>Para ver isso na prática, fizemos um teste extra (src/demo_sem_reduction.c) com o vetor intercalado, 4 threads e 5 repetições. Sem reduction, a contagem deu 200.000 nas 5 vezes. Com reduction, deu os 400.000 corretos. Deu exatamente a metade porque só duas threads recebem primos (ver Questão 4), e com -O2 o compilador guarda a soma de cada thread num registrador e grava no final, então uma gravação apaga a outra. Esse teste rodou no notebook de um integrante, fora da coleta oficial; o resultado está em resultados/demo_sem_reduction.csv. Nas 179 execuções oficiais, todas com reduction, a contagem sempre deu 400.000.</p>
+<p>Para ver isso na prática, fizemos um teste extra (src/demo_sem_reduction.c) com o vetor intercalado, 4 threads e 5 repetições. Sem reduction, a contagem deu 50.000 nas 5 vezes. Com reduction, deu os 100.000 corretos. Deu exatamente a metade porque só duas threads recebem primos (ver Questão 4), e com -O2 o compilador guarda a soma de cada thread num registrador e grava no final, então uma gravação apaga a outra. Esse teste rodou no mesmo notebook, dentro do container e sem limite de CPU, separado da coleta oficial; o resultado está em resultados/demo_sem_reduction.csv. Nas 179 execuções oficiais, todas com reduction, a contagem sempre deu 100.000.</p>
 </div>
 
 <div class="q">
 <p class="pergunta">3. Duas threads que executaram exatamente o mesmo número de iterações realizaram a mesma quantidade de trabalho?</p>
-<p>Não. Testar um número par é quase instantâneo, enquanto testar o primo 99999989 leva cerca de 5 mil divisões. Na Parte B instrumentada, com o vetor intercalado e static 1, as quatro threads fizeram 200 mil iterações cada, mas as threads 0 e 2 terminaram em 0,001 s e as threads 1 e 3 levaram 1,76 s. Também acontece o contrário: na concentrada com guided 1000, a thread 0 fez 301 mil iterações e a thread 3 só 100 mil, e as duas terminaram juntas, em 1,89 s. Quem conta as iterações é a variável cont do laço instrumentado (linhas 234 a 245 de src/primos_omp.c).</p>
+<p>Não. Testar um número par é quase instantâneo, enquanto testar o primo 99999989 leva cerca de 5 mil divisões. Na Parte B instrumentada, com o vetor intercalado e static 1, as quatro threads fizeram 50 mil iterações cada, mas as threads 0 e 2 terminaram em menos de 0,003 s e as threads 1 e 3 levaram 1,53 s. Também acontece o contrário: na concentrada com guided 1, a thread 0 fez 75 mil iterações e a thread 3 só 25 mil, e as duas terminaram juntas, em 1,71 s. Quem conta as iterações é a variável cont do laço instrumentado (linhas 234 a 245 de src/primos_omp.c).</p>
 </div>
 
 <div class="q">
 <p class="pergunta">4. No vetor intercalado com static e chunk 1, compare as iterações e os tempos individuais de cada thread. O que explica esse resultado?</p>
-<p>Com chunk 1, as posições são distribuídas uma a uma, como cartas: posição 0 para a thread 0, posição 1 para a thread 1, e assim por diante. No vetor intercalado, as posições pares têm o número barato e as ímpares têm o primo. Como são 4 threads, a 0 e a 2 só recebem posições pares e a 1 e a 3 só recebem primos. Todas fazem 200 mil iterações, mas duas terminam quase na hora (0,001 s) e duas levam 1,76 s.</p>
-<p>O curioso é que essa foi a configuração mais rápida no vetor intercalado (1,781 s). Como só duas threads têm trabalho de verdade e a cota é de 2 CPUs, é como rodar 2 threads em 2 CPUs, que na Parte A deu 1,787 s. Nas outras configurações, as 4 threads ficam ocupadas disputando 2 CPUs e o tempo fica perto de 1,94 s.</p>
+<p>Com chunk 1, as posições são distribuídas uma a uma, como cartas: posição 0 para a thread 0, posição 1 para a thread 1, e assim por diante. No vetor intercalado, as posições pares têm o número barato e as ímpares têm o primo. Como são 4 threads, a 0 e a 2 só recebem posições pares e a 1 e a 3 só recebem primos. Todas fazem 50 mil iterações, mas duas terminam quase na hora (menos de 0,003 s) e duas levam 1,53 s.</p>
+<p>O curioso é que essa foi a configuração mais rápida no vetor intercalado (1,584 s). Como só duas threads têm trabalho de verdade e a cota é de 2 CPUs, é como rodar 2 threads em 2 CPUs, que na Parte A deu 1,640 s. Nas outras configurações, as 4 threads ficam ocupadas disputando 2 CPUs e o tempo ficou entre 1,68 e 1,82 s.</p>
 </div>
 
 <div class="q">
 <p class="pergunta">5. Como a organização dos dados no vetor impactou o static com chunk padrão?</p>
-<p>Com chunk padrão, cada thread recebe um bloco seguido de 200 mil posições. No intercalado, todo bloco tem metade barata e metade cara, então as 4 threads trabalham igual e o tempo foi 1,936 s. No concentrado, os dois primeiros blocos só têm números baratos e os dois últimos só têm primos: as threads 0 e 1 terminaram quase na hora e as threads 2 e 3 levaram 1,76 s. O tempo total foi 1,757 s, ou seja, mais rápido.</p>
+<p>Com chunk padrão, cada thread recebe um bloco seguido de 50 mil posições. No intercalado, todo bloco tem metade barata e metade cara, então as 4 threads trabalham parecido (entre 1,51 e 1,66 s cada) e o tempo foi 1,751 s. No concentrado, os dois primeiros blocos só têm números baratos e os dois últimos só têm primos: as threads 0 e 1 terminaram quase na hora e as threads 2 e 3 levaram 1,64 s. O tempo total foi 1,557 s, ou seja, mais rápido.</p>
 <p>Isso aconteceu pelo mesmo motivo da Questão 4: sobraram exatamente 2 threads com trabalho para 2 CPUs. Se o container tivesse mais CPUs, o concentrado seria o pior caso, porque metade das threads ficaria parada esperando as outras.</p>
 </div>
 
@@ -318,39 +316,39 @@
 <p class="pergunta">6. Qual foi o efeito prático de alterar o tamanho do chunk em cada uma das três políticas?</p>
 <table>
 <tr><th>Política</th><th>O que vimos</th></tr>
-<tr><td><b>static</b></td><td>Foi a única em que o chunk fez diferença, porque no static o chunk decide qual thread fica com qual número. Intercalada: padrão 1,936 s, chunk 1 <b>1,781 s</b>, chunk 1000 1,957 s. Concentrada: padrão <b>1,757 s</b>, chunk 1 1,961 s, chunk 1000 1,951 s. Com chunk 1000, todas as threads recebem números baratos e caros misturados.</td></tr>
-<tr><td><b>dynamic</b></td><td>Chunk 1 e chunk 1000 deram praticamente o mesmo tempo (1,940 e 1,932 s na intercalada; 1,933 e 1,972 s na concentrada). Com chunk 1 as quatro threads terminaram exatamente juntas. O custo de pedir uma iteração por vez foi pequeno perto do custo de testar um primo.</td></tr>
-<tr><td><b>guided</b></td><td>Também não mudou (1,934 e 1,941 s; 1,930 e 1,935 s). O guided começa com blocos grandes e o chunk só define o tamanho mínimo no final. As threads fizeram quantidades bem diferentes de iterações, mas terminaram juntas.</td></tr>
+<tr><td><b>static</b></td><td>Foi onde o chunk fez mais diferença, porque no static o chunk decide qual thread fica com qual número. Intercalada: padrão 1,751 s, chunk 1 <b>1,584 s</b>, chunk 1000 1,804 s. Concentrada: padrão <b>1,557 s</b>, chunk 1 1,767 s, chunk 1000 1,743 s. Com chunk 1000, todas as threads recebem números baratos e caros misturados.</td></tr>
+<tr><td><b>dynamic</b></td><td>Não houve um padrão: na intercalada o chunk 1000 foi mais rápido (1,676 contra 1,815 s) e na concentrada foi o contrário (1,781 contra 1,742 s). As diferenças ficaram perto da variação entre repetições. Com chunk 1 as quatro threads terminaram praticamente juntas, então o custo de pedir uma iteração por vez foi pequeno perto do custo de testar um primo.</td></tr>
+<tr><td><b>guided</b></td><td>Quase não mudou (1,708 e 1,762 s na intercalada; 1,663 e 1,688 s na concentrada). O guided começa com blocos grandes e o chunk só define o tamanho mínimo no final. As threads fizeram quantidades bem diferentes de iterações, mas terminaram juntas.</td></tr>
 </table>
-<p>Com 4 threads e 2 CPUs, toda configuração equilibrada ficou entre 1,93 e 1,97 s. O limite ali era a CPU, não a divisão do trabalho.</p>
+<p>Com 4 threads e 2 CPUs, toda configuração equilibrada ficou entre 1,66 e 1,82 s. O limite ali era a CPU, não a divisão do trabalho.</p>
 </div>
 
 <div class="q">
 <p class="pergunta">7. Por que rodar 8 threads com --cpus=1 pode ser mais lento do que rodar com apenas 1 thread?</p>
-<p>Porque o trabalho é o mesmo e a CPU disponível continua sendo uma só, e ter mais threads traz custos extras. Na Parte A, o tempo foi subindo: 3,290 s com 1 thread, 3,460 s com 2, 3,941 s com 4 e 4,842 s com 8. Os motivos que encontramos:</p>
+<p>Porque o trabalho é o mesmo e a CPU disponível continua sendo uma só, e ter mais threads traz custos extras. Na Parte A, o tempo foi subindo: 2,813 s com 1 thread, 2,992 s com 2, 3,432 s com 4 e 4,797 s com 8. Os motivos que encontramos:</p>
 <ul>
-<li>O --cpus=1 não limita quais CPUs o container usa, só quanto tempo. O container continua vendo as 12 CPUs (resultados/ambiente.txt). As 8 threads rodam ao mesmo tempo em CPUs diferentes, gastam a cota de 100 ms em uns 12 ms e depois ficam paradas até o próximo período.</li>
+<li>O --cpus=1 não limita quais CPUs o container usa, só quanto tempo. O container continua vendo as 8 CPUs (resultados/ambiente.txt). As 8 threads rodam ao mesmo tempo em CPUs diferentes, gastam a cota de 100 ms em uns 12 ms e depois ficam paradas até o próximo período.</li>
 <li>O kernel fica trocando as threads de lugar, e elas perdem o que estava no cache.</li>
 <li>Quando uma thread termina sua parte, ela fica um tempo esperando ativamente as outras no fim do laço, e isso também gasta cota.</li>
 <li>O laço só acaba quando a última thread acaba. Se ela foi pausada pela cota, todo mundo espera.</li>
 </ul>
-<p>O docker stats mostrou o container sempre no limite (95% com 8 threads), então o problema não era falta de trabalho, era falta de CPU.</p>
+<p>O docker stats mostrou o container usando no máximo 1 CPU em todos esses casos (cerca de 100% até 4 threads e 83% com 8). Ou seja, o programa não ganhou CPU nenhuma com mais threads, só ganhou custos extras.</p>
 </div>
 
 <div class="q">
 <p class="pergunta">8. Limitar um container a --cpus=2 equivale a reservar dois núcleos exclusivos?</p>
-<p>Não. O --cpus=2 é uma cota de tempo: o container pode usar o equivalente a 2 CPUs por período, espalhado por qualquer uma das 12 CPUs. Já o --cpuset-cpus=0,1 prende o container nas CPUs 0 e 1, sem cota de tempo. E nenhum dos dois é exclusivo, porque outros programas do computador continuam podendo usar essas CPUs. Além disso, as CPUs lógicas 0 e 1 são do mesmo núcleo físico, então nem seriam dois núcleos de verdade.</p>
-<p>Na Parte C, com 2 threads os dois deram o mesmo tempo (1,794 s e 1,804 s). Com 4 threads, o cpuset foi 9,4% mais rápido (1,772 s contra 1,956 s). Nossa explicação é que, com a cota, as 4 threads rodam ao mesmo tempo, gastam a cota rápido e ficam paradas até o próximo período. Com o cpuset, elas se revezam nas 2 CPUs sem essas pausas. Não medimos as pausas diretamente; é a explicação que mais combina com os números. Os limites aplicados estão em resultados/docker_inspect.csv e resultados/ambiente.txt.</p>
+<p>Não. O --cpus=2 é uma cota de tempo: o container pode usar o equivalente a 2 CPUs por período, espalhado por qualquer uma das 8 CPUs. Já o --cpuset-cpus=0,1 prende o container nas CPUs 0 e 1, sem cota de tempo. E nenhum dos dois é exclusivo, porque outros programas do computador continuam podendo usar essas CPUs. Além disso, as CPUs lógicas 0 e 1 são do mesmo núcleo físico, então nem seriam dois núcleos de verdade.</p>
+<p>Na Parte C, com 2 threads os dois deram tempos próximos (1,557 s com cota e 1,629 s com cpuset, diferença dentro da variação entre repetições). Com 4 threads, o cpuset foi 8,8% mais rápido (1,547 s contra 1,695 s). Nossa explicação é que, com a cota, as 4 threads rodam ao mesmo tempo, gastam a cota rápido e ficam paradas até o próximo período. Com o cpuset, elas se revezam nas 2 CPUs sem essas pausas. Não medimos as pausas diretamente; é a explicação que mais combina com os números. Os limites aplicados estão em resultados/docker_inspect.csv e resultados/ambiente.txt.</p>
 </div>
 
 <div class="q">
 <p class="pergunta">9. Qual combinação de parâmetros foi a mais rápida para cada tipo de vetor? Explique o motivo.</p>
 <table>
 <tr><th>Vetor</th><th>Mais rápida</th><th>Tempo</th></tr>
-<tr><td>Intercalada</td><td>static, chunk 1</td><td>1,781 s</td></tr>
-<tr><td>Concentrada</td><td>static, chunk padrão</td><td>1,757 s</td></tr>
+<tr><td>Intercalada</td><td>static, chunk 1</td><td>1,584 s</td></tr>
+<tr><td>Concentrada</td><td>static, chunk padrão</td><td>1,557 s</td></tr>
 </table>
-<p>As duas ganharam pelo mesmo motivo, e não foi por dividir bem o trabalho: essas divisões colocam todos os primos em só 2 das 4 threads. Com 2 CPUs, isso vira 2 threads em 2 CPUs, sem disputa. Só que essas escolhas dependem de saber a ordem dos dados: trocando o vetor, cada uma vira uma das piores (1,961 s e 1,936 s). Quando não se sabe a ordem, dynamic e guided são mais seguros, porque deram o mesmo tempo nos dois vetores. E, considerando todos os testes, o melhor resultado foi 4 threads com --cpus=4 (1,015 s), ou seja, número de threads igual ao número de CPUs.</p>
+<p>As duas ganharam pelo mesmo motivo, e não foi por dividir bem o trabalho: essas divisões colocam todos os primos em só 2 das 4 threads. Com 2 CPUs, isso vira 2 threads em 2 CPUs, sem disputa. Só que essas escolhas dependem de saber a ordem dos dados: trocando o vetor, elas perdem a vantagem (static 1 na concentrada deu 1,767 s e static padrão na intercalada deu 1,751 s). Quando não se sabe a ordem, o guided é mais seguro, porque ficou entre 1,66 e 1,76 s nos dois vetores. E, considerando todos os testes, o melhor resultado foi 4 threads com --cpus=4 (1,003 s), ou seja, número de threads igual ao número de CPUs.</p>
 </div>
 
 <h3>Questões comuns sobre containers</h3>
@@ -367,12 +365,12 @@
 
 <div class="q">
 <p class="pergunta">3. Containers executam kernels próprios e independentes, assim como ocorre nas máquinas virtuais tradicionais?</p>
-<p><b>Não.</b> Um container é só um grupo de processos isolado, usando o mesmo kernel do sistema. A imagem traz apenas os programas e bibliotecas (no nosso caso, do Debian 12). Uma máquina virtual, ao contrário, tem o próprio kernel. No resultados/ambiente.txt, o kernel visto dentro do container é o mesmo do Docker: 6.18.40.1-microsoft-standard-WSL2. No Windows, o Docker Desktop usa uma VM do WSL2, mas existe um único kernel nela, e todos os containers dividem esse kernel.</p>
+<p><b>Não.</b> Um container é só um grupo de processos isolado, usando o mesmo kernel do sistema. A imagem traz apenas os programas e bibliotecas (no nosso caso, do Debian 12). Uma máquina virtual, ao contrário, tem o próprio kernel. No resultados/ambiente.txt, o kernel visto dentro do container é o mesmo do Docker: 6.6.87.2-microsoft-standard-WSL2. No Windows, o Docker Desktop usa uma VM do WSL2, mas existe um único kernel nela, e todos os containers dividem esse kernel.</p>
 </div>
 
 <div class="q">
 <p class="pergunta">4. De que maneira a alteração no limite de CPU afetou o tempo de execução e o consumo observado no docker stats?</p>
-<p>Com 4 threads, aumentar o limite reduziu o tempo e aumentou o consumo quase na mesma proporção: 3,941 s e 93% com 1 CPU, 1,958 s e 163% com 2, e 1,015 s e 285% com 4. Com 1 thread ou na versão sequencial, o limite não mudou nada (cerca de 3,3 s e 90% em todos), porque uma thread só usa uma CPU de cada vez. Com 8 threads e 4 CPUs, o consumo subiu para 306%, mas o tempo piorou para 1,215 s: gastou mais CPU sem fazer mais trabalho útil. A memória ficou em torno de 8 MiB em todos os casos, porque limitar CPU não muda o uso de memória. Os dados estão em resultados/docker_stats.csv e na Figura 6.</p>
+<p>Com 4 threads, aumentar o limite reduziu o tempo e aumentou o consumo: 3,432 s e 101% com 1 CPU, 1,945 s e 204% com 2, e 1,003 s e 279% com 4. Com 1 thread ou na versão sequencial, o limite quase não mudou nada (entre 2,8 e 2,9 s e cerca de 100% em todos), porque uma thread só usa uma CPU de cada vez. Com 8 threads e 4 CPUs, o consumo subiu para 405%, mas o tempo piorou para 1,402 s: gastou mais CPU sem fazer mais trabalho útil. A memória ficou em torno de 2 MiB em todos os casos, porque limitar CPU não muda o uso de memória. Os dados estão em resultados/docker_stats.csv e na Figura 6.</p>
 </div>
 </div>
 
@@ -381,20 +379,20 @@
 <h2>6. Conclusão</h2>
 <table>
 <tr><th>Situação</th><th>O que funcionou melhor</th><th>Resultado</th></tr>
-<tr><td>CPU sobrando</td><td>usar o mesmo número de threads que de CPUs</td><td>4 threads com 4 CPUs: 1,015 s, speedup 3,25</td></tr>
-<tr><td>Mais threads do que CPUs</td><td>diminuir as threads</td><td>8 threads com 1 CPU: 4,842 s, pior que o sequencial</td></tr>
-<tr><td>Ordem dos dados conhecida</td><td>static com o chunk certo para aquela ordem</td><td>1,781 s (intercalada) e 1,757 s (concentrada)</td></tr>
-<tr><td>Ordem dos dados desconhecida</td><td>dynamic ou guided</td><td>entre 1,93 e 1,97 s nos dois vetores</td></tr>
-<tr><td>Mais threads que CPUs com limite de 2</td><td>cpuset em vez de cota</td><td>1,772 s contra 1,956 s</td></tr>
+<tr><td>CPU sobrando</td><td>usar o mesmo número de threads que de CPUs</td><td>4 threads com 4 CPUs: 1,003 s, speedup 2,94</td></tr>
+<tr><td>Mais threads do que CPUs</td><td>diminuir as threads</td><td>8 threads com 1 CPU: 4,797 s, pior que o sequencial</td></tr>
+<tr><td>Ordem dos dados conhecida</td><td>static com o chunk certo para aquela ordem</td><td>1,584 s (intercalada) e 1,557 s (concentrada)</td></tr>
+<tr><td>Ordem dos dados desconhecida</td><td>guided</td><td>entre 1,66 e 1,76 s nos dois vetores</td></tr>
+<tr><td>Mais threads que CPUs com limite de 2</td><td>cpuset em vez de cota</td><td>1,547 s contra 1,695 s</td></tr>
 </table>
 <p>O que mais aprendemos foi que paralelizar só ajuda quando existe CPU de verdade para as threads. O speedup acompanhou o limite do container e caiu sempre que passamos dele. O schedule importou menos do que esperávamos: com 4 threads em 2 CPUs, o limite era a CPU, e as configurações "mais rápidas" ganharam justamente porque deixaram duas threads paradas. Também vimos na prática que --cpus=2 e --cpuset-cpus=0,1 não são a mesma coisa: um limita o tempo e o outro limita o lugar.</p>
 <h3>Limitações</h3>
 <ul>
-<li>Tudo rodou num só computador, dentro da VM do WSL2, com o Windows rodando outras coisas ao mesmo tempo.</li>
-<li>O docker stats pegou só de 1 a 3 leituras por execução, então serve para médias, não para picos.</li>
+<li>Tudo rodou num só notebook, dentro da VM do WSL2, com o Windows rodando outras coisas ao mesmo tempo. Num notebook a frequência da CPU varia com a temperatura, o que explica alguns desvios maiores.</li>
+<li>O docker stats pegou de 1 a 4 leituras por execução, e 3 execuções muito rápidas ficaram sem leitura. Então serve para médias, não para picos.</li>
 <li>A parte instrumentada teve uma rodada só por configuração.</li>
 <li>Não medimos as pausas causadas pela cota (nr_throttled), então essa explicação é a mais provável, não uma medida.</li>
-<li>O teste extra da Questão 2 rodou fora do Docker e em outro computador; dele usamos só a contagem.</li>
+<li>O teste extra da Questão 2 rodou sem limite de CPU e fora do script oficial; dele usamos só a contagem.</li>
 </ul>
 <p>Os comandos para reproduzir tudo estão no README.md.</p>
 </div>

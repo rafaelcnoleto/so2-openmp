@@ -337,7 +337,7 @@ def figura_docker(inspect, amostras, pasta):
         medias = [mean(por_config[chave_a(lim, t)]) for t in ts]
         ax.plot(range(5), medias, estilos[i], color=CINZAS[i], label=f"--cpus={lim}")
     ax.set(xticks=range(5), xticklabels=["Seq.", "1", "2", "4", "8"], xlabel="Threads",
-           ylabel="CPU no docker stats (%)", ylim=(0, 350))
+           ylabel="CPU no docker stats (%)", ylim=(0, 450))
     ax.legend(loc="upper left")
     ax.grid(axis="y")
     salvar(fig, pasta, "05_docker_cpu_por_limite")

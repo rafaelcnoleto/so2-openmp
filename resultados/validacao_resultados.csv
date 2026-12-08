@@ -1,7 +1,7 @@
 verificacao,esperado,obtido,status
-entradas_intercalada,"valores alternados (100000000 e 99999989), quantidade par",800000 elementos validos,OK
-entradas_concentrada,primeira metade 100000000 e segunda metade 99999989,800000 elementos validos,OK
-entradas_consistencia,intercalada.txt e concentrada.txt com o mesmo tamanho par,ambos com 800000 elementos,OK
+entradas_intercalada,"valores alternados (100000000 e 99999989), quantidade par",200000 elementos validos,OK
+entradas_concentrada,primeira metade 100000000 e segunda metade 99999989,200000 elementos validos,OK
+entradas_consistencia,intercalada.txt e concentrada.txt com o mesmo tamanho par,ambos com 200000 elementos,OK
 tempos_estrutura,cabecalho exato e 10 colunas validas em todas as linhas,179 linhas validas,OK
 tempos_primos,todas as execucoes omp com o mesmo total de primos que a referencia do respectivo vetor,15 seq e 164 omp conferem por vetor,OK
 experimentos_parte_a,15 configuracoes da Parte A x 5 repeticoes (75 execucoes),"15 configuracoes, 75 execucoes",OK
