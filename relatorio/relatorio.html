@@ -211,12 +211,13 @@
 <tr><td>4</td><td class="n">3,432 ± 0,308 s</td><td class="n">1,945 ± 0,240 s</td><td class="n"><b>1,003 ± 0,085 s</b></td></tr>
 <tr><td>8</td><td class="n">4,797 ± 0,321 s</td><td class="n">2,577 ± 0,200 s</td><td class="n">1,402 ± 0,076 s</td></tr>
 </table>
+<p>Speedup e, entre parênteses, eficiência:</p>
 <table>
 <tr><th>Threads</th><th class="n">--cpus=1</th><th class="n">--cpus=2</th><th class="n">--cpus=4</th></tr>
-<tr><td>1</td><td class="n">speedup 1,01 (101%)</td><td class="n">1,00 (100%)</td><td class="n">1,01 (101%)</td></tr>
-<tr><td>2</td><td class="n">0,95 (48%)</td><td class="n">1,71 (85%)</td><td class="n">1,79 (89%)</td></tr>
-<tr><td>4</td><td class="n">0,83 (21%)</td><td class="n">1,45 (36%)</td><td class="n"><b>2,94 (74%)</b></td></tr>
-<tr><td>8</td><td class="n">0,60 (7%)</td><td class="n">1,09 (14%)</td><td class="n">2,10 (26%)</td></tr>
+<tr><td>1</td><td class="n">1,01 ± 0,04 (101% ± 4)</td><td class="n">1,00 ± 0,01 (100% ± 1)</td><td class="n">1,01 ± 0,04 (101% ± 4)</td></tr>
+<tr><td>2</td><td class="n">0,95 ± 0,02 (48% ± 1)</td><td class="n">1,71 ± 0,08 (85% ± 4)</td><td class="n">1,79 ± 0,18 (89% ± 9)</td></tr>
+<tr><td>4</td><td class="n">0,83 ± 0,05 (21% ± 1)</td><td class="n">1,45 ± 0,17 (36% ± 4)</td><td class="n"><b>2,94 ± 0,35 (74% ± 9)</b></td></tr>
+<tr><td>8</td><td class="n">0,60 ± 0,05 (7% ± 1)</td><td class="n">1,09 ± 0,08 (14% ± 1)</td><td class="n">2,10 ± 0,17 (26% ± 2)</td></tr>
 </table>
 <figure><img src="../analise/graficos/01_parte_a_tempo_speedup.png" style="max-width:70%">
 <figcaption>Figura 2. Speedup por número de threads, uma linha para cada limite de CPU.</figcaption></figure>
@@ -263,13 +264,13 @@
 <h3>Consumo no docker stats (Parte A)</h3>
 <table>
 <tr><th>Threads</th><th class="n">--cpus=1</th><th class="n">--cpus=2</th><th class="n">--cpus=4</th></tr>
-<tr><td>Sequencial</td><td class="n">101%</td><td class="n">100%</td><td class="n">100%</td></tr>
-<tr><td>1</td><td class="n">101%</td><td class="n">100%</td><td class="n">99%</td></tr>
-<tr><td>2</td><td class="n">102%</td><td class="n">201%</td><td class="n">199%</td></tr>
-<tr><td>4</td><td class="n">101%</td><td class="n">204%</td><td class="n">279%</td></tr>
-<tr><td>8</td><td class="n">83%</td><td class="n">206%</td><td class="n">405%</td></tr>
+<tr><td>Sequencial</td><td class="n">101% ± 0</td><td class="n">100% ± 0</td><td class="n">100% ± 1</td></tr>
+<tr><td>1</td><td class="n">101% ± 0</td><td class="n">100% ± 0</td><td class="n">99% ± 2</td></tr>
+<tr><td>2</td><td class="n">102% ± 2</td><td class="n">201% ± 1</td><td class="n">199% ± 4</td></tr>
+<tr><td>4</td><td class="n">101% ± 2</td><td class="n">204% ± 8</td><td class="n">279% ± 129</td></tr>
+<tr><td>8</td><td class="n">83% ± 15</td><td class="n">206% ± 7</td><td class="n">405% ± 7</td></tr>
 </table>
-<p>No docker stats, 100% significa uma CPU inteira ocupada. Cada valor é a média das leituras feitas durante as 5 execuções. O caso de 4 threads com --cpus=4 durou só 1 s, e só 2 das 5 execuções tiveram leitura, por isso o valor é menos confiável. Os 405% passam um pouco do limite de 400% porque a leitura do docker stats cobre um intervalo curto. A memória ficou em torno de 2 MiB em todos os casos.</p>
+<p>No docker stats, 100% significa uma CPU inteira ocupada. Cada valor é a média entre as 5 execuções, com o desvio padrão depois do ±. O caso de 4 threads com --cpus=4 durou só 1 s, e só 2 das 5 execuções tiveram leitura, por isso o valor é menos confiável (o desvio de 129 mostra isso). Os 405% passam um pouco do limite de 400% porque a leitura do docker stats cobre um intervalo curto. A memória ficou em torno de 2 MiB em todos os casos.</p>
 <figure><img src="../analise/graficos/05_docker_cpu_por_limite.png" style="max-width:70%">
 <figcaption>Figura 6. CPU média medida pelo docker stats na Parte A.</figcaption></figure>
 </div>
